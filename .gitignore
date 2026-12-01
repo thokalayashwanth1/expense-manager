@@ -4,4 +4,9 @@
 *.swp
 tags
 node_modules
-__pycache__node_modules
+__pycache__
+node_modules
+
+# Built by the frontend
+expense_manager/public/frontend
+expense_manager/www/expense_manager.html

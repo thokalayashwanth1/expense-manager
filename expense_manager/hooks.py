@@ -61,7 +61,7 @@ app_license = "mit"
 
 # website user home page (by Role)
 role_home_page = {
-    "Dependent": "expense-manager",
+    "Dependent": "expense_manager",
 }
 
 # Generators
@@ -70,7 +70,7 @@ role_home_page = {
 # automatically create page for each record of this doctype
 # website_generators = ["Web Page"]
 website_route_rules = [
-    {"from_route": "/expense-manager/<path:app_path>", "to_route": "expense-manager"},
+    {"from_route": "/expense_manager/<path:app_path>", "to_route": "expense_manager"},
 ]
 
 # Jinja
