@@ -8,7 +8,7 @@ A Frappe app for managing personal and family expenses. Individuals set up categ
 
 **Tech stack**
 - **Backend:** Frappe Framework v15 (Python 3.12, MariaDB, Redis, Bench)
-- **Frontend:** Vue 3 + Vite + Tailwind CSS 3 + Frappe UI (including its chart components)
+- **Frontend:** Vue 3 and TypeScript, built on the Frappe UI starter with Frappe UI's shells, components and charts
 - **Bot interface:** Telegram Bot API through a secret-protected, guest-whitelisted webhook
 - **AI layer:** Google Gemini for both voice transcription and expense extraction
 - **Scheduler:** Frappe scheduler for the monthly savings rollover
@@ -135,7 +135,7 @@ expense_manager/
 │   ├── pocket_money_allocation/
 │   ├── savings_entry/
 │   └── expense_manager_settings/
-└── www/expense-manager/        Page that serves the Vue app
+└── www/expense_manager.py      Page that serves the Vue app (the build adds expense_manager.html)
 frontend/                       Vue 3 + Vite + Frappe UI source
 ```
 
@@ -153,21 +153,26 @@ bench --site <your-site> migrate
 The `Individual` and `Dependent` roles and the `telegram_chat_id` field on User are installed automatically as fixtures. Give your own user the `Individual` role.
 
 ### 2. Build the frontend
+
+The frontend source is in `frontend/`: Vue 3 and TypeScript, created from the Frappe UI starter, using Frappe UI's desktop and mobile shells. The built files are not committed, so build after every install or update:
+
 ```bash
-cd apps/expense_manager/frontend
-npm install --legacy-peer-deps
-npm run build
+bench build --app expense_manager
 ```
-During development, `npm run dev` rebuilds on every change.
+
+The root `package.json` lets bench install and build the frontend. Node.js 20.19 or newer is required.
 
 ### 3. Configure credentials
-Open **Expense Manager Settings** and fill in:
+
+Open **Expense Manager Settings**. The URLs, the model and the prompts come with defaults, so only the three secrets need to be filled in:
 
 | Field | Value |
 | --- | --- |
 | `telegram_bot_token` | Token from @BotFather |
 | `gemini_api_key` | Key from Google AI Studio |
 | `webhook_secret` | Any random string of letters and numbers, for example from `openssl rand -hex 16` |
+| `telegram_api_url`, `gemini_api_url`, `gemini_model` | Defaults point at Telegram and Gemini. Change them here, not in code |
+| `transcription_prompt`, `extraction_prompt` | The instructions sent to Gemini. The extraction prompt is a template that receives the allowed categories and the dependents' names |
 
 Secrets are stored in Password fields and never committed.
 
@@ -182,7 +187,7 @@ curl "https://api.telegram.org/bot<TOKEN>/setWebhook" \
 Then open the **Telegram** page in the app, generate a link code and send `/link CODE` to the bot. The secret in `setWebhook` must equal `webhook_secret` in the settings, otherwise the webhook returns `403`.
 
 ### 5. Open the app
-Visit `/expense-manager`. Individuals see the dashboard, budgets and dependents pages. Dependents are sent to their portal and have no Desk access.
+Visit `/expense_manager`. Individuals see the dashboard, budgets and dependents pages. Dependents are sent to their portal and have no Desk access.
 
 ## 5. API
 
@@ -281,7 +286,7 @@ The tests run on a separate site and roll back after each case. They cover the o
 
 - **Voice only on Telegram:** the bot logs expenses from voice notes. Plain text messages get a reminder to send a voice note, and there are no chat commands such as balance or report yet.
 - **Current month only:** budgets and pocket money are set for the current month, not for past or future months.
-- **Gemini free tier:** the free quota can return timeouts or 503 errors at busy times. The retries cover most cases, but a failed voice note asks the user to try again.
+- **Gemini free tier:** the free quota can return timeouts or 503 errors at busy times. A failed voice note gets a polite reply and can simply be sent again.
 - **Ephemeral tunnel in development:** ngrok's free URLs can change on restart, so the webhook must be registered again.
 - **No self-service signup:** accounts are created by an administrator, and dependents are created by an individual from the Dependents page.
 
