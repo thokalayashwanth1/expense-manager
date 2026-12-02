@@ -56,30 +56,36 @@ const deepLink = computed(() => `https://t.me/${status.data?.bot}?start=${code.v
 </script>
 
 <template>
-  <section class="space-y-3 rounded-lg border bg-white p-4 shadow-sm">
+  <section class="space-y-3 rounded-6 border bg-surface-elevation-1 p-4">
     <div class="flex items-center justify-between">
       <div>
-        <h2 class="text-sm font-semibold text-gray-700">Telegram account</h2>
-        <p v-if="status.data" class="mt-1 text-sm" :class="status.data.linked ? 'text-green-700' : 'text-gray-600'">
+        <h2 class="text-base font-semibold text-ink-gray-8">Telegram account</h2>
+        <p v-if="status.data" class="mt-1 text-sm" :class="status.data.linked ? 'text-ink-green-5' : 'text-ink-gray-5'">
           {{ status.data.linked ? "Your Telegram account is linked." : "No Telegram account is linked." }}
         </p>
       </div>
-      <Button v-if="status.data?.linked" variant="subtle" theme="red" @click="confirmUnlink">Unlink</Button>
+      <Button v-if="status.data?.linked" variant="subtle" theme="red" label="Unlink" @click="confirmUnlink" />
     </div>
 
-    <Button v-if="!status.data?.linked && !code" variant="solid" :loading="generate.loading" @click="generate.submit()">
-      Generate link code
-    </Button>
+    <Button
+      v-if="!status.data?.linked && !code"
+      variant="solid"
+      label="Generate link code"
+      :loading="generate.loading"
+      @click="generate.submit()"
+    />
 
-    <div v-if="code" class="space-y-3 rounded-md bg-gray-50 p-4">
-      <p class="text-sm text-gray-600">Send this to <span class="font-medium">@{{ status.data?.bot }}</span> on Telegram:</p>
-      <p class="font-mono text-3xl font-semibold tracking-widest">/link {{ code }}</p>
-      <p class="text-sm text-gray-600">Expires in {{ countdown }}. It works once.</p>
+    <div v-if="code" class="space-y-3 rounded-6 bg-surface-gray-1 p-4">
+      <p class="text-sm text-ink-gray-6">
+        Send this to <span class="font-medium">@{{ status.data?.bot }}</span> on Telegram:
+      </p>
+      <p class="font-mono text-2xl font-semibold tracking-widest text-ink-gray-9">/link {{ code }}</p>
+      <p class="text-sm text-ink-gray-6">Expires in {{ countdown }}. It works once.</p>
       <div class="flex gap-2">
         <a :href="deepLink" target="_blank" rel="noopener">
-          <Button variant="solid">Open in Telegram</Button>
+          <Button variant="solid" label="Open in Telegram" />
         </a>
-        <Button variant="subtle" :loading="generate.loading" @click="generate.submit()">New code</Button>
+        <Button variant="subtle" label="New code" :loading="generate.loading" @click="generate.submit()" />
       </div>
     </div>
   </section>

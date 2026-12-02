@@ -1,7 +1,7 @@
-import preset from "frappe-ui/tailwind";
-import { content } from "frappe-ui/tailwind";
+import preset, { content } from 'frappe-ui/tailwind'
 
+/** @type {import('tailwindcss').Config} */
 export default {
   presets: [preset],
-  content: [...content, "./src/**/*.{vue,js}"],
-};
+  content: [...content, './index.html', './src/**/*.{vue,js,ts,jsx,tsx}'],
+}

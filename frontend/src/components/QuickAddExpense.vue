@@ -1,8 +1,7 @@
 <script setup>
 import { computed, reactive, ref } from "vue";
-import { Button, FormControl, createResource } from "frappe-ui";
+import { Button, Dialog, FormControl, createResource } from "frappe-ui";
 import { createAction } from "../api";
-import { categoryIcon } from "../categoryIcons";
 
 const show = defineModel({ type: Boolean, default: false });
 const emit = defineEmits(["added"]);
@@ -25,34 +24,28 @@ const addExpense = createAction({
 });
 
 const categoryOptions = computed(() =>
-  (categories.data || []).map((name) => ({ label: `${categoryIcon(name)} ${name}`, value: name })),
+  (categories.data || []).map((name) => ({ label: name, value: name })),
 );
 const submit = () => addExpense.submit({ ...form });
 </script>
 
 <template>
-  <div
-    v-if="show"
-    class="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
-    @click.self="show = false"
-  >
-    <div class="w-full max-w-sm space-y-3 rounded-lg bg-white p-5 shadow-xl">
-      <h2 class="text-lg font-semibold">Quick add expense</h2>
+  <Dialog v-model="show" title="Quick add expense">
+    <div class="space-y-3">
       <FormControl v-model="form.category" type="select" :options="categoryOptions" placeholder="Category" />
       <FormControl v-model="form.amount" type="number" placeholder="Amount" />
       <FormControl v-model="form.description" type="text" placeholder="What was it for?" />
-      <p v-if="error" class="text-sm text-red-600">{{ error }}</p>
-      <div class="flex justify-end gap-2">
-        <Button variant="subtle" @click="show = false">Cancel</Button>
+      <p v-if="error" class="text-sm text-ink-red-5">{{ error }}</p>
+      <div class="flex justify-end gap-2 pt-2">
+        <Button variant="subtle" label="Cancel" @click="show = false" />
         <Button
           variant="solid"
+          label="Add expense"
           :disabled="!form.category || !form.amount"
           :loading="addExpense.loading"
           @click="submit"
-        >
-          Add expense
-        </Button>
+        />
       </div>
     </div>
-  </div>
+  </Dialog>
 </template>

@@ -1,12 +1,16 @@
 <script setup>
 import { computed, reactive, ref } from "vue";
 import { Button, FormControl, createListResource, createResource, dialog } from "frappe-ui";
+import { List, ListCell, ListRow } from "frappe-ui/list";
 import { createAction } from "../api";
+import PageTitle from "../components/PageTitle.vue";
 import SectionCard from "../components/SectionCard.vue";
 import TelegramLink from "../components/TelegramLink.vue";
+import { useSignOut } from "../composables/useSignOut";
 import { formatMoney } from "../format";
 
 const props = defineProps({ profile: { type: Object, required: true } });
+const { confirmSignOut } = useSignOut();
 const form = reactive({ category: "", amount: "", description: "" });
 const error = ref("");
 
@@ -15,9 +19,7 @@ const balance = createResource({
   params: { dependent: props.profile.dependent },
   auto: true,
 });
-
 const categories = createResource({ url: "expense_manager.api.get_allowed_categories", auto: true });
-
 const expenses = createListResource({
   doctype: "Expense",
   fields: ["name", "amount", "category", "description", "expense_date"],
@@ -71,35 +73,44 @@ const confirmRollOver = () =>
 </script>
 
 <template>
-  <div class="mx-auto max-w-md space-y-6 p-6">
+  <PageTitle title="My pocket money">
+    <template #actions>
+      <Button variant="ghost" icon-left="lucide-log-out" label="Sign out" @click="confirmSignOut" />
+    </template>
+  </PageTitle>
+
+  <div class="mx-auto w-full max-w-[560px] space-y-5 px-3 pb-10 pt-5 sm:px-5">
     <section>
-      <p class="text-sm text-gray-600">Hi {{ profile.full_name }}</p>
-      <p v-if="overspent" class="mt-1 text-4xl font-semibold text-red-600">
+      <p class="text-sm text-ink-gray-5">Hi {{ profile.full_name }}</p>
+      <p v-if="overspent" class="mt-1 text-3xl font-semibold text-ink-red-5">
         Overspent by {{ formatMoney(-remaining) }}
       </p>
       <template v-else>
-        <p class="mt-1 text-4xl font-semibold">{{ formatMoney(remaining) }}</p>
-        <p class="text-sm text-gray-600">left this month</p>
+        <p class="mt-1 text-3xl font-semibold text-ink-gray-9">{{ formatMoney(remaining) }}</p>
+        <p class="text-sm text-ink-gray-5">left this month</p>
       </template>
 
-      <div class="mt-3 h-2 rounded bg-gray-100">
+      <div class="mt-3 h-2 rounded bg-surface-gray-2">
         <div
           class="h-2 rounded"
-          :class="overspent ? 'bg-red-500' : 'bg-gray-900'"
+          :class="overspent ? 'bg-surface-red-7' : 'bg-surface-gray-7'"
           :style="{ width: `${percentUsed}%` }"
         />
       </div>
-      <p class="mt-2 text-sm text-gray-600">
-        Allocated {{ formatMoney(balance.data?.allocated) }} · Spent
-        {{ formatMoney(balance.data?.spent) }} · Saved this month
-        {{ formatMoney(balance.data?.saved) }}
+      <p class="mt-2 text-sm text-ink-gray-6">
+        Allocated {{ formatMoney(balance.data?.allocated) }} · Spent {{ formatMoney(balance.data?.spent) }} ·
+        Saved this month {{ formatMoney(balance.data?.saved) }}
       </p>
-      <p class="mt-1 text-sm text-gray-600">
+      <p class="mt-1 text-sm text-ink-gray-6">
         Total savings: <span class="font-medium">{{ formatMoney(balance.data?.total_savings) }}</span>
       </p>
-      <Button class="mt-3" variant="subtle" :disabled="!(remaining > 0)" @click="confirmRollOver">
-        Roll over to savings
-      </Button>
+      <Button
+        class="mt-3"
+        variant="subtle"
+        label="Roll over to savings"
+        :disabled="!(remaining > 0)"
+        @click="confirmRollOver"
+      />
     </section>
 
     <SectionCard title="Add an expense">
@@ -107,28 +118,31 @@ const confirmRollOver = () =>
         <FormControl v-model="form.category" type="select" :options="categoryOptions" placeholder="Category" />
         <FormControl v-model="form.amount" type="number" placeholder="Amount" />
         <FormControl v-model="form.description" type="text" placeholder="What was it for?" />
-        <p v-if="error" class="text-sm text-red-600">{{ error }}</p>
+        <p v-if="error" class="text-sm text-ink-red-5">{{ error }}</p>
         <Button
           variant="solid"
+          label="Add expense"
           :disabled="!form.category || !form.amount"
           :loading="addExpense.loading"
           @click="submitExpense"
-        >
-          Add expense
-        </Button>
+        />
       </div>
     </SectionCard>
 
-    <SectionCard
-      title="Recent expenses"
-      :empty-text="expenses.data && !expenses.data.length ? 'Nothing spent yet.' : ''"
-    >
-      <ul class="divide-y">
-        <li v-for="expense in expenses.data" :key="expense.name" class="flex justify-between py-2 text-sm">
-          <span>{{ expense.category }}<span v-if="expense.description"> · {{ expense.description }}</span></span>
-          <span class="font-medium">{{ formatMoney(expense.amount) }}</span>
-        </li>
-      </ul>
+    <SectionCard title="Recent expenses">
+      <p v-if="expenses.data && !expenses.data.length" class="text-sm text-ink-gray-5">Nothing spent yet.</p>
+      <List class="-mx-3" :columns="['minmax(0,1fr)', 'auto']" :row-height="48">
+        <ListRow v-for="expense in expenses.data" :key="expense.name">
+          <ListCell>
+            <span class="truncate text-base text-ink-gray-8">
+              {{ expense.category }}<span v-if="expense.description"> · {{ expense.description }}</span>
+            </span>
+          </ListCell>
+          <ListCell class="justify-end">
+            <span class="text-base font-medium text-ink-gray-8">{{ formatMoney(expense.amount) }}</span>
+          </ListCell>
+        </ListRow>
+      </List>
     </SectionCard>
 
     <TelegramLink />

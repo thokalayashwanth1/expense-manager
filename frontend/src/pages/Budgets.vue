@@ -3,6 +3,7 @@ import { computed, ref } from "vue";
 import { Button, FormControl, createResource } from "frappe-ui";
 import { createAction } from "../api";
 import BudgetBar from "../components/BudgetBar.vue";
+import PageTitle from "../components/PageTitle.vue";
 import SectionCard from "../components/SectionCard.vue";
 
 const category = ref("");
@@ -27,21 +28,20 @@ const submitBudget = () => saveBudget.submit({ category: category.value, amount:
 </script>
 
 <template>
-  <div class="space-y-6">
-    <h1 class="text-xl font-semibold">Budgets</h1>
+  <PageTitle title="Budgets" />
 
+  <div class="mx-auto w-full max-w-[940px] space-y-5 px-3 pb-10 pt-5 sm:px-5">
     <SectionCard title="Budget for this month">
       <div class="grid gap-3 md:grid-cols-3">
         <FormControl v-model="category" type="select" :options="categoryOptions" placeholder="Category" />
         <FormControl v-model="amount" type="number" placeholder="Amount" />
         <Button
           variant="solid"
+          label="Save budget"
           :disabled="!category || !amount"
           :loading="saveBudget.loading"
           @click="submitBudget"
-        >
-          Save budget
-        </Button>
+        />
       </div>
     </SectionCard>
 
