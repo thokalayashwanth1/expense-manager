@@ -4,15 +4,45 @@
  "doctype": "DocType",
  "engine": "InnoDB",
  "field_order": [
+  "telegram_section",
   "telegram_bot_token",
+  "telegram_api_url",
+  "webhook_secret",
+  "gemini_section",
   "gemini_api_key",
-  "webhook_secret"
+  "gemini_api_url",
+  "gemini_model",
+  "prompts_section",
+  "transcription_prompt",
+  "extraction_prompt"
  ],
  "fields": [
+  {
+   "fieldname": "telegram_section",
+   "fieldtype": "Section Break",
+   "label": "Telegram"
+  },
   {
    "fieldname": "telegram_bot_token",
    "fieldtype": "Password",
    "label": "Telegram Bot Token"
+  },
+  {
+   "fieldname": "telegram_api_url",
+   "fieldtype": "Data",
+   "label": "API URL",
+   "default": "https://api.telegram.org",
+   "reqd": 1
+  },
+  {
+   "fieldname": "webhook_secret",
+   "fieldtype": "Password",
+   "label": "webhook_secret"
+  },
+  {
+   "fieldname": "gemini_section",
+   "fieldtype": "Section Break",
+   "label": "Gemini"
   },
   {
    "fieldname": "gemini_api_key",
@@ -20,16 +50,45 @@
    "label": "Gemini API Key"
   },
   {
-   "fieldname": "webhook_secret",
-   "fieldtype": "Password",
-   "label": "webhook_secret"
+   "fieldname": "gemini_api_url",
+   "fieldtype": "Data",
+   "label": "API URL",
+   "default": "https://generativelanguage.googleapis.com/v1beta/models",
+   "reqd": 1
+  },
+  {
+   "fieldname": "gemini_model",
+   "fieldtype": "Data",
+   "label": "Model",
+   "default": "gemini-flash-lite-latest",
+   "reqd": 1
+  },
+  {
+   "fieldname": "prompts_section",
+   "fieldtype": "Section Break",
+   "label": "Prompts"
+  },
+  {
+   "fieldname": "transcription_prompt",
+   "fieldtype": "Small Text",
+   "label": "Transcription Prompt",
+   "default": "Transcribe this audio. Reply with the transcript only.",
+   "reqd": 1
+  },
+  {
+   "fieldname": "extraction_prompt",
+   "fieldtype": "Long Text",
+   "label": "Extraction Prompt",
+   "description": "Jinja template. {{ categories }} and {{ people }} are filled in when a voice note arrives.",
+   "default": "Extract one expense from the user's text. Reply with JSON only: {\"amount\": number, \"category\": one of {{ categories }} or null, \"description\": short string, \"person\": one of {{ people }} if the text clearly says the expense is for that person, otherwise null}.",
+   "reqd": 1
   }
  ],
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "issingle": 1,
  "links": [],
- "modified": "2026-11-24 10:00:00.000000",
+ "modified": "2026-12-02 11:00:00.000000",
  "modified_by": "Administrator",
  "module": "Expense Manager",
  "name": "Expense Manager Settings",

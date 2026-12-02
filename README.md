@@ -213,7 +213,8 @@ Visit `/expense-manager`. Individuals see the dashboard, budgets and dependents 
 - **One place for each rule:** month spend, expense creation, the family lookup and the pocket money balance each live in one function, shared by the web app, the Telegram bot and the scheduler.
 - **Idempotent rollover:** once a month is rolled over its balance is zero, so a repeat call, or the scheduler running twice, creates nothing.
 - **Archive, not delete:** categories are switched off with an `enabled` flag, because expenses link to them. The check lives in the Expense validation, so every entry point obeys it.
-- **Resilient AI calls:** Gemini requests retry on 429, 500 and 503 with backoff, with a timeout short enough to fail before the background job does.
+- **Configuration over code:** the Telegram and Gemini URLs, the model and both prompts are fields in Expense Manager Settings, with defaults stored in the DocType.
+- **Frappe utilities:** HTTP calls use `make_post_request`, JSON uses `frappe.parse_json`, and values go through `cstr` and `sbool`.
 - **One AI vendor:** Gemini handles both transcription and extraction, so a single key covers the voice flow.
 
 ## 7. Demo Video

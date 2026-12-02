@@ -19,6 +19,7 @@ from frappe.utils import (
     get_fullname,
     get_last_day,
     getdate,
+    sbool,
 )
 
 
@@ -150,7 +151,7 @@ def get_allowed_categories():
 @frappe.whitelist()
 def set_category_enabled(category, enabled):
     doc = frappe.get_doc("Expense Category", category)
-    doc.enabled = cint(enabled)
+    doc.enabled = 1 if sbool(enabled) else 0
     doc.save()
     return doc.enabled
 
