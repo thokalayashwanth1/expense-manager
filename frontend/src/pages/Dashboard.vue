@@ -1,12 +1,14 @@
 <script setup>
 import { computed, ref, watch } from "vue";
-import { TabButtons, createListResource, createResource } from "frappe-ui";
+import { Button, TabButtons, createListResource, createResource } from "frappe-ui";
 import { BarChart, DonutChart } from "frappe-ui/charts";
 import { List, ListCell, ListRow } from "frappe-ui/list";
 import PageTitle from "../components/PageTitle.vue";
+import QuickAddExpense from "../components/QuickAddExpense.vue";
 import { formatMoney, totalsBy } from "../format";
 
 const period = ref("month");
+const showQuickAdd = ref(false);
 const periodOptions = [
   { label: "This week", value: "week" },
   { label: "This month", value: "month" },
@@ -29,6 +31,13 @@ const recent = createListResource({
 
 watch(period, (value) => report.submit({ period: value }));
 
+const refreshAll = () => {
+  report.reload();
+  budgets.reload();
+  dependents.reload();
+  recent.reload();
+};
+
 const rows = computed(() => report.data || []);
 const sumOf = (items, key) => (items || []).reduce((sum, item) => sum + item[key], 0);
 const budgetTotal = computed(() => sumOf(budgets.data, "amount"));
@@ -49,6 +58,7 @@ const cards = computed(() => [
   <PageTitle title="Dashboard">
     <template #actions>
       <TabButtons v-model="period" :options="periodOptions" />
+      <Button variant="solid" icon-left="lucide-plus" label="Quick add" @click="showQuickAdd = true" />
     </template>
   </PageTitle>
 
@@ -120,4 +130,6 @@ const cards = computed(() => [
       </List>
     </section>
   </div>
+
+  <QuickAddExpense v-model="showQuickAdd" @added="refreshAll" />
 </template>

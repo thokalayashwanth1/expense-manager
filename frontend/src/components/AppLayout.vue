@@ -11,10 +11,9 @@ import {
   SidebarCollapseToggle,
   SidebarHeader,
   SidebarItem,
-  createResource,
-  dialog,
 } from "frappe-ui";
 import { useIsMobile } from "../composables/useIsMobile";
+import { useSignOut } from "../composables/useSignOut";
 
 defineProps({ profile: { type: Object, required: true } });
 
@@ -35,18 +34,7 @@ const links = [
 const primary = links.slice(0, 4);
 const more = links.slice(4);
 
-const logout = createResource({
-  url: "logout",
-  onSuccess: () => (window.location.href = "/login"),
-});
-
-const confirmSignOut = () =>
-  dialog.confirm({
-    title: "Sign out?",
-    message: "You will need to log in again to continue.",
-    confirmLabel: "Sign out",
-    onConfirm: () => logout.submit(),
-  });
+const { confirmSignOut } = useSignOut();
 
 const menuItems = [{ label: "Sign out", icon: "lucide-log-out", onClick: confirmSignOut }];
 const isActive = (to) => route.path === to;
