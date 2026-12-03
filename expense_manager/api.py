@@ -86,7 +86,8 @@ def get_budget_status(date=None):
         filters={"user": user, "month": str(date.month), "year": date.year},
         fields=["name", "category", "amount"],
     )
-    return [{**budget, "spent": get_month_spend(user, date, budget.category)} for budget in budgets]
+    family = get_family(user)
+    return [{**budget, "spent": get_month_spend(family, date, budget.category)} for budget in budgets]
 
 
 @frappe.whitelist()

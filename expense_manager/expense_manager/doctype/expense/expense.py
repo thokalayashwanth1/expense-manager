@@ -4,6 +4,8 @@ from frappe.model.document import Document
 from frappe.query_builder.functions import Sum
 from frappe.utils import get_first_day, get_last_day, getdate, nowdate
 
+from expense_manager.permissions import get_family
+
 
 class Expense(Document):
     def validate(self):
@@ -11,14 +13,15 @@ class Expense(Document):
             frappe.throw(_("{0} is not available for {1}").format(self.category, self.spent_by))
 
     def after_insert(self):
+        owner = budget_owner(self.spent_by)
         date = getdate(self.expense_date)
-        budget = get_budget(self.spent_by, self.category, date)
+        budget = get_budget(owner, self.category, date)
         if not budget:
             return
 
-        spent = get_month_spend(self.spent_by, date, self.category)
+        spent = get_month_spend(get_family(owner), date, self.category)
         if spent > budget:
-            notify_overspend(self.spent_by, self.category, spent, budget)
+            notify_overspend(owner, self.category, spent, budget)
 
 
 def get_blocked_categories(user):
@@ -48,12 +51,17 @@ def get_budget(user, category, date):
     )
 
 
-def get_month_spend(user, date, category=None):
+def budget_owner(user):
+    return frappe.db.get_value("Dependent", {"user": user}, "parent_user") or user
+
+
+def get_month_spend(users, date, category=None):
+    users = [users] if isinstance(users, str) else users
     expense = frappe.qb.DocType("Expense")
     query = (
         frappe.qb.from_(expense)
         .select(Sum(expense.amount))
-        .where(expense.spent_by == user)
+        .where(expense.spent_by.isin(users))
         .where(expense.expense_date.between(get_first_day(date), get_last_day(date)))
     )
     if category:

@@ -52,3 +52,19 @@ class TestExpense(FrappeTestCase):
         today = getdate()
         self.assertEqual(get_month_spend(self.guardian, today, self.food), 40)
         self.assertEqual(get_month_spend(self.guardian, today), 100)
+
+    def test_dependent_spending_counts_toward_the_guardians_budget(self):
+        today = getdate()
+        frappe.get_doc(
+            {
+                "doctype": "Budget",
+                "user": self.guardian,
+                "category": self.food,
+                "month": str(today.month),
+                "year": today.year,
+                "amount": 100,
+            }
+        ).insert()
+        create_expense(self.child, self.food, 150, "kid spend", "Manual")
+        subjects = frappe.get_all("Notification Log", filters={"for_user": self.guardian}, pluck="subject")
+        self.assertTrue(any("Over budget" in subject for subject in subjects))
