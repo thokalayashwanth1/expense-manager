@@ -1,10 +1,10 @@
 <script setup>
 import { reactive, ref } from "vue";
-import { Button, FormControl, Switch, createResource } from "frappe-ui";
+import { Avatar, Button, FormControl, Switch, createResource } from "frappe-ui";
 import { createAction } from "../api";
 import PageTitle from "../components/PageTitle.vue";
 import SectionCard from "../components/SectionCard.vue";
-import { formatMoney } from "../format";
+import { barClass, formatMoney } from "../format";
 
 const form = reactive({ full_name: "", email: "", password: "" });
 const allowances = reactive({});
@@ -37,6 +37,9 @@ const saveBlocked = createAction({
   onSuccess: () => dependents.reload(),
 });
 
+const usedPercent = (dependent) =>
+  dependent.allocated ? Math.round(((dependent.allocated - dependent.balance) / dependent.allocated) * 100) : 0;
+
 const submitDependent = () => addDependent.submit({ ...form });
 const submitAllowance = (dependent) =>
   setPocketMoney.submit({ dependent: dependent.name, amount: allowances[dependent.name] });
@@ -53,6 +56,66 @@ const toggleOpen = (name) => (openCategories.value = openCategories.value === na
   <PageTitle title="Dependents" />
 
   <div class="mx-auto w-full max-w-[940px] space-y-5 px-3 pb-10 pt-5 sm:px-5">
+    <div v-if="dependents.data && !dependents.data.length" class="rounded-6 border p-6 text-center text-sm text-ink-gray-5">
+      No dependents yet. Add one below to give them pocket money.
+    </div>
+
+    <div class="grid gap-3 md:grid-cols-2">
+      <section
+        v-for="dependent in dependents.data"
+        :key="dependent.name"
+        class="space-y-3 rounded-6 border bg-surface-elevation-1 p-4"
+      >
+        <div class="flex items-center gap-3">
+          <Avatar :label="dependent.dependent_name" size="xl" />
+          <div class="min-w-0 flex-1">
+            <p class="truncate text-base font-semibold text-ink-gray-9">{{ dependent.dependent_name }}</p>
+            <p class="truncate text-xs text-ink-gray-5">{{ dependent.user }}</p>
+          </div>
+          <div class="text-right">
+            <p class="text-lg font-semibold" :class="dependent.balance < 0 ? 'text-ink-red-5' : 'text-ink-gray-9'">
+              {{ formatMoney(dependent.balance) }}
+            </p>
+            <p class="text-xs text-ink-gray-5">{{ dependent.balance < 0 ? "overspent" : "left" }}</p>
+          </div>
+        </div>
+
+        <div>
+          <div class="h-1.5 rounded bg-surface-gray-2">
+            <div
+              class="h-1.5 rounded"
+              :class="barClass(usedPercent(dependent))"
+              :style="{ width: `${Math.min(usedPercent(dependent), 100)}%` }"
+            />
+          </div>
+          <p class="mt-1 text-xs text-ink-gray-5">
+            {{ formatMoney(dependent.spent) }} spent of {{ formatMoney(dependent.allocated) }} allocated
+          </p>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <FormControl v-model="allowances[dependent.name]" type="number" placeholder="New allowance" class="flex-1" />
+          <Button label="Set" variant="subtle" :disabled="!allowances[dependent.name]" @click="submitAllowance(dependent)" />
+        </div>
+
+        <Button variant="ghost" icon-left="lucide-sliders-horizontal" @click="toggleOpen(dependent.name)">
+          Categories<span v-if="dependent.blocked.length"> ({{ dependent.blocked.length }} off)</span>
+        </Button>
+        <div v-if="openCategories === dependent.name" class="rounded-6 bg-surface-gray-1 p-3">
+          <p class="mb-2 text-xs text-ink-gray-5">Switch a category off to stop {{ dependent.dependent_name }} using it.</p>
+          <div class="grid gap-2 sm:grid-cols-2">
+            <label v-for="category in categories.data" :key="category" class="flex items-center justify-between gap-3 text-sm text-ink-gray-8">
+              <span>{{ category }}</span>
+              <Switch
+                :model-value="!dependent.blocked.includes(category)"
+                @update:model-value="toggleCategory(dependent, category)"
+              />
+            </label>
+          </div>
+        </div>
+      </section>
+    </div>
+
     <SectionCard title="Add a dependent">
       <div class="space-y-3">
         <div class="grid gap-3 md:grid-cols-3">
@@ -69,44 +132,6 @@ const toggleOpen = (name) => (openCategories.value = openCategories.value === na
           @click="submitDependent"
         />
       </div>
-    </SectionCard>
-
-    <SectionCard
-      title="Pocket money this month"
-      :empty-text="dependents.data && !dependents.data.length ? 'No dependents yet.' : ''"
-    >
-      <ul class="divide-y">
-        <li v-for="dependent in dependents.data" :key="dependent.name" class="py-3">
-          <div class="flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <p class="text-base font-medium text-ink-gray-8">{{ dependent.dependent_name }}</p>
-              <p class="text-sm text-ink-gray-5">
-                {{ formatMoney(dependent.balance) }} left of {{ formatMoney(dependent.allocated) }} · spent
-                {{ formatMoney(dependent.spent) }}
-              </p>
-            </div>
-            <div class="flex items-center gap-2">
-              <FormControl v-model="allowances[dependent.name]" type="number" placeholder="Amount" />
-              <Button label="Set" variant="subtle" :disabled="!allowances[dependent.name]" @click="submitAllowance(dependent)" />
-              <Button variant="outline" @click="toggleOpen(dependent.name)">
-                Categories<span v-if="dependent.blocked.length"> ({{ dependent.blocked.length }} off)</span>
-              </Button>
-            </div>
-          </div>
-          <div v-if="openCategories === dependent.name" class="mt-3 rounded-6 bg-surface-gray-1 p-3">
-            <p class="mb-2 text-xs text-ink-gray-5">Switch a category off to stop {{ dependent.dependent_name }} using it.</p>
-            <div class="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-              <label v-for="category in categories.data" :key="category" class="flex items-center justify-between gap-3 text-sm text-ink-gray-8">
-                <span>{{ category }}</span>
-                <Switch
-                  :model-value="!dependent.blocked.includes(category)"
-                  @update:model-value="toggleCategory(dependent, category)"
-                />
-              </label>
-            </div>
-          </div>
-        </li>
-      </ul>
     </SectionCard>
   </div>
 </template>

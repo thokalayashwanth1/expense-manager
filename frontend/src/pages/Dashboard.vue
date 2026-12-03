@@ -6,7 +6,8 @@ import { List, ListCell, ListRow } from "frappe-ui/list";
 import { categoryIcon } from "../categoryIcons";
 import PageTitle from "../components/PageTitle.vue";
 import QuickAddExpense from "../components/QuickAddExpense.vue";
-import { formatMoney, totalsBy } from "../format";
+import BudgetBar from "../components/BudgetBar.vue";
+import { barClass, formatMoney, totalsBy } from "../format";
 
 const period = ref("month");
 const showQuickAdd = ref(false);
@@ -67,18 +68,10 @@ const topCategories = computed(() =>
 );
 
 const budgetRows = computed(() =>
-  (budgets.data || [])
-    .map((budget) => ({
-      ...budget,
-      percent: budget.amount ? Math.round((budget.spent / budget.amount) * 100) : 0,
-      left: budget.amount - budget.spent,
-    }))
-    .sort((a, b) => b.percent - a.percent)
+  [...(budgets.data || [])]
+    .sort((a, b) => b.spent / b.amount - a.spent / a.amount)
     .slice(0, 6),
 );
-
-const barClass = (percent) =>
-  percent > 100 ? "bg-surface-red-7" : percent >= 80 ? "bg-surface-amber-7" : "bg-surface-green-7";
 
 const cards = computed(() => [
   {
@@ -213,26 +206,7 @@ const cards = computed(() => [
         </div>
         <p v-if="budgets.data && !budgetRows.length" class="text-sm text-ink-gray-5">No budgets set yet.</p>
         <ul class="h-60 space-y-4 overflow-y-auto pr-1">
-          <li v-for="budget in budgetRows" :key="budget.name" class="flex items-start gap-3">
-            <span class="grid size-9 shrink-0 place-content-center rounded-6 bg-surface-gray-2">
-              <span :class="categoryIcon(budget.category)" class="size-4 text-ink-gray-6" aria-hidden="true" />
-            </span>
-            <div class="min-w-0 flex-1">
-              <div class="flex justify-between text-sm text-ink-gray-8">
-                <span class="truncate">{{ budget.category }}</span>
-                <span class="text-xs text-ink-gray-5">
-                  {{ formatMoney(budget.spent) }} of {{ formatMoney(budget.amount) }}
-                </span>
-              </div>
-              <div class="mt-1 h-1.5 rounded bg-surface-gray-2">
-                <div class="h-1.5 rounded" :class="barClass(budget.percent)" :style="{ width: `${Math.min(budget.percent, 100)}%` }" />
-              </div>
-              <p class="mt-1 text-xs" :class="budget.left < 0 ? 'text-ink-red-5' : 'text-ink-gray-5'">
-                {{ budget.percent }}% used ·
-                {{ budget.left < 0 ? `${formatMoney(-budget.left)} over` : `${formatMoney(budget.left)} left` }}
-              </p>
-            </div>
-          </li>
+          <li v-for="budget in budgetRows" :key="budget.name"><BudgetBar :budget="budget" /></li>
         </ul>
       </section>
     </div>
