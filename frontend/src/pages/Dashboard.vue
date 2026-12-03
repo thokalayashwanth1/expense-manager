@@ -6,6 +6,7 @@ import { List, ListCell, ListRow } from "frappe-ui/list";
 import { categoryIcon } from "../categoryIcons";
 import PageTitle from "../components/PageTitle.vue";
 import QuickAddExpense from "../components/QuickAddExpense.vue";
+import StatCard from "../components/StatCard.vue";
 import BudgetBar from "../components/BudgetBar.vue";
 import { barClass, formatMoney, totalsBy } from "../format";
 
@@ -131,21 +132,7 @@ const cards = computed(() => [
     </div>
 
     <div class="grid grid-cols-2 gap-3 lg:grid-cols-4">
-      <div v-for="card in cards" :key="card.label" class="rounded-6 border bg-surface-elevation-1 p-4">
-        <div class="flex items-start justify-between">
-          <p class="text-xs font-medium uppercase tracking-wide text-ink-gray-5">{{ card.label }}</p>
-          <span class="grid size-8 place-content-center rounded-6 bg-surface-gray-2">
-            <span :class="[card.icon, card.alert ? 'text-ink-red-5' : 'text-ink-gray-6']" class="size-4" aria-hidden="true" />
-          </span>
-        </div>
-        <p class="mt-2 text-2xl font-semibold" :class="card.alert ? 'text-ink-red-5' : 'text-ink-gray-9'">
-          {{ card.value }}
-        </p>
-        <div v-if="card.percent !== undefined" class="mt-2 h-1.5 rounded bg-surface-gray-2">
-          <div class="h-1.5 rounded" :class="barClass(card.percent)" :style="{ width: `${Math.min(card.percent, 100)}%` }" />
-        </div>
-        <p class="mt-2 text-xs text-ink-gray-5">{{ card.hint }}</p>
-      </div>
+      <StatCard v-for="card in cards" :key="card.label" v-bind="card" />
     </div>
 
     <div class="grid gap-3 lg:grid-cols-2">

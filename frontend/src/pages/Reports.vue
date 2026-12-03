@@ -1,10 +1,11 @@
 <script setup>
 import { computed, ref, watch } from "vue";
-import { Button, TabButtons, createResource } from "frappe-ui";
+import { Avatar, Button, TabButtons, createResource } from "frappe-ui";
 import { BarChart } from "frappe-ui/charts";
 import BudgetBar from "../components/BudgetBar.vue";
 import PageTitle from "../components/PageTitle.vue";
 import SectionCard from "../components/SectionCard.vue";
+import StatCard from "../components/StatCard.vue";
 import { formatMoney, totalsBy } from "../format";
 
 const period = ref("month");
@@ -26,7 +27,34 @@ watch(period, (value) => report.submit({ period: value }));
 const rows = computed(() => report.data || []);
 const grandTotal = computed(() => rows.value.reduce((sum, row) => sum + row.total, 0));
 const byCategory = computed(() => totalsBy(rows.value, "category"));
-const byPerson = computed(() => totalsBy(rows.value, "spent_by"));
+const byPerson = computed(() =>
+  totalsBy(rows.value, "spent_by").map((person) => ({
+    ...person,
+    share: grandTotal.value ? Math.round((person.total / grandTotal.value) * 100) : 0,
+  })),
+);
+
+const cards = computed(() => [
+  {
+    label: "Total spent",
+    value: formatMoney(grandTotal.value),
+    icon: "lucide-wallet",
+    hint: period.value === "week" ? "this week" : "this month",
+  },
+  { label: "Categories used", value: byCategory.value.length, icon: "lucide-tags", hint: "with spending" },
+  {
+    label: "Top category",
+    value: byCategory.value[0]?.label ?? "None",
+    icon: "lucide-trophy",
+    hint: byCategory.value[0] ? formatMoney(byCategory.value[0].total) : "",
+  },
+  {
+    label: "Top spender",
+    value: byPerson.value[0]?.label.split("@")[0] ?? "None",
+    icon: "lucide-user",
+    hint: byPerson.value[0] ? formatMoney(byPerson.value[0].total) : "",
+  },
+]);
 
 const downloadCsv = () => {
   const lines = ["person,category,total", ...rows.value.map((row) => `${row.spent_by},${row.category},${row.total}`)];
@@ -46,10 +74,10 @@ const downloadCsv = () => {
     </template>
   </PageTitle>
 
-  <div class="mx-auto w-full max-w-[940px] space-y-5 px-3 pb-10 pt-5 sm:px-5">
-    <p class="text-sm text-ink-gray-5">
-      {{ formatMoney(grandTotal) }} spent {{ period === "week" ? "this week" : "this month" }}
-    </p>
+  <div class="mx-auto w-full max-w-[1100px] space-y-5 px-3 pb-10 pt-5 sm:px-5">
+    <div class="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <StatCard v-for="card in cards" :key="card.label" v-bind="card" />
+    </div>
 
     <div class="h-80 rounded-6 border bg-surface-elevation-1 p-4">
       <BarChart
@@ -63,7 +91,7 @@ const downloadCsv = () => {
       />
     </div>
 
-    <div class="grid gap-3 md:grid-cols-2">
+    <div class="grid gap-3 lg:grid-cols-2">
       <div class="h-80 rounded-6 border bg-surface-elevation-1 p-4">
         <BarChart
           title="By category"
@@ -75,11 +103,23 @@ const downloadCsv = () => {
           :loading="report.loading"
         />
       </div>
+
       <SectionCard title="By person" :empty-text="!byPerson.length ? 'No expenses in this period.' : ''">
-        <ul class="divide-y">
-          <li v-for="person in byPerson" :key="person.label" class="flex justify-between py-2 text-sm text-ink-gray-8">
-            <span>{{ person.label }}</span>
-            <span class="font-medium">{{ formatMoney(person.total) }}</span>
+        <ul class="space-y-3">
+          <li v-for="person in byPerson" :key="person.label" class="flex items-center gap-3">
+            <Avatar :label="person.label" size="lg" />
+            <div class="min-w-0 flex-1">
+              <div class="flex justify-between text-sm text-ink-gray-8">
+                <span class="truncate">{{ person.label }}</span>
+                <span class="font-medium">{{ formatMoney(person.total) }}</span>
+              </div>
+              <div class="mt-1 flex items-center gap-2">
+                <div class="h-1.5 flex-1 rounded bg-surface-gray-2">
+                  <div class="h-1.5 rounded bg-surface-gray-7" :style="{ width: `${person.share}%` }" />
+                </div>
+                <span class="w-9 text-right text-xs text-ink-gray-5">{{ person.share }}%</span>
+              </div>
+            </div>
           </li>
         </ul>
       </SectionCard>
@@ -89,7 +129,7 @@ const downloadCsv = () => {
       title="Budget utilisation this month"
       :empty-text="budgets.data && !budgets.data.length ? 'No budgets set.' : ''"
     >
-      <ul class="space-y-4">
+      <ul class="space-y-5">
         <li v-for="budget in budgets.data" :key="budget.name"><BudgetBar :budget="budget" /></li>
       </ul>
     </SectionCard>
