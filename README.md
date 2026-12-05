@@ -224,7 +224,7 @@ Visit `/expense_manager`. Individuals see the dashboard, budgets and dependents 
 
 ## 7. Demo Video
 
-**Watch the walkthrough:** [Demo video](https://drive.google.com/file/d/1FwIz8zPr3fOJ9JcogH95bEe30vvodFQ3/view?usp=sharing)
+**Watch the walkthrough:** [Demo video](https://drive.google.com/file/d/1miuGEbPIKu3QA3Q2-QDN7J93ds8Jllow/view?usp=drive_link)
 
 ## 8. Screenshots
 
