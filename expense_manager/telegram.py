@@ -1,6 +1,7 @@
 import base64
 import hmac
 import secrets
+import time
 
 import frappe
 import requests
@@ -16,6 +17,7 @@ from expense_manager.expense_manager.doctype.expense.expense import (
 )
 
 LINK_CODE_TTL = 600
+GEMINI_ATTEMPTS = 3
 
 
 def get_settings():
@@ -51,11 +53,18 @@ def download_voice(file_id):
 
 def generate(parts, **body):
     settings = get_settings()
-    response = make_post_request(
-        f"{settings.gemini_api_url}/{settings.gemini_model}:generateContent",
-        headers={"x-goog-api-key": settings.get_password("gemini_api_key")},
-        json={"contents": [{"parts": parts}], **body},
-    )
+    url = f"{settings.gemini_api_url}/{settings.gemini_model}:generateContent"
+    headers = {"x-goog-api-key": settings.get_password("gemini_api_key")}
+    payload = {"contents": [{"parts": parts}], **body}
+    for attempt in range(1, GEMINI_ATTEMPTS + 1):
+        try:
+            response = make_post_request(url, headers=headers, json=payload)
+            break
+        except requests.exceptions.RequestException as error:
+            status = getattr(error.response, "status_code", None)
+            if attempt == GEMINI_ATTEMPTS or status not in (None, 429, 500, 503):
+                raise
+            time.sleep(attempt)
     return cstr(response["candidates"][0]["content"]["parts"][0]["text"]).strip()
 
 
