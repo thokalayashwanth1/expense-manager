@@ -18,7 +18,7 @@ A Frappe app for managing personal and family expenses. Individuals set up categ
 
 ### Individual (web app)
 - **Dashboard:** total spent, a donut chart by category and a bar chart by person, with a week/month toggle. The report covers you and your dependents.
-- **Budgets:** create expense categories, set a monthly budget per category, and see spend against each budget, in red when over.
+- **Budgets:** set a monthly budget per category. A budget counts the whole household's spending in that category, yours and your dependents', and its bar turns amber near the limit and red when over.
 - **Overspend alerts:** adding an expense checks the month's total for its category against the budget and sends a notification.
 - **Dependents:** create a dependent with their own login, allocate monthly pocket money, and see each dependent's remaining balance.
 - **Quick add:** a button on the dashboard opens a modal to record an expense without leaving the page.
@@ -280,7 +280,7 @@ bench --site test.localhost set-config allow_tests true
 bench --site test.localhost run-tests --app expense_manager
 ```
 
-The tests run on a separate site and roll back after each case. They cover the overspend notification, blocked categories, monthly spend per category, the pocket money balance, a rollover that moves the balance once and a second call that does nothing, an overspent dependent rolling over nothing, isolation between two dependents, an individual seeing their dependents' expenses, and an individual adding a dependent.
+The tests run on a separate site and roll back after each case. They cover the overspend notification, blocked categories, monthly spend per category, the pocket money balance, a rollover that moves the balance once and a second call that does nothing, an overspent dependent rolling over nothing, isolation between two dependents, an individual seeing their dependents' expenses, an individual adding a dependent, and a dependent's spending counting toward the guardian's budget.
 
 ## 9. Known Limitations and Deferred Work
 
