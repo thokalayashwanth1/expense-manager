@@ -89,7 +89,7 @@ def dependent_has_permission(doc, user=None, ptype=None):
 
     return None
 
-def expense_has_permission(doc, user=None, permission_type=None):
+def expense_has_permission(doc, user=None, ptype=None):
     user = user or frappe.session.user
 
     if user == "Administrator":
@@ -109,7 +109,7 @@ def expense_has_permission(doc, user=None, permission_type=None):
     return None
 
 
-def budget_has_permission(doc, user=None, permission_type=None):
+def budget_has_permission(doc, user=None, ptype=None):
     user = user or frappe.session.user
 
     if user == "Administrator":
@@ -125,7 +125,7 @@ def budget_has_permission(doc, user=None, permission_type=None):
     return None
 
 
-def allocation_has_permission(doc, user=None, permission_type=None):
+def allocation_has_permission(doc, user=None, ptype=None):
     user = user or frappe.session.user
 
     if user == "Administrator":
@@ -150,7 +150,7 @@ def allocation_has_permission(doc, user=None, permission_type=None):
     return None
 
 
-def savings_has_permission(doc, user=None, permission_type=None):
+def savings_has_permission(doc, user=None, ptype=None):
     user = user or frappe.session.user
 
     if user == "Administrator":

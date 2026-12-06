@@ -265,4 +265,8 @@ fixtures = [
 
 has_permission = {
     "Dependent": "expense_manager.permissions.dependent_has_permission",
+    "Expense": "expense_manager.permissions.expense_has_permission",
+    "Budget": "expense_manager.permissions.budget_has_permission",
+    "Pocket Money Allocation": "expense_manager.permissions.allocation_has_permission",
+    "Savings Entry": "expense_manager.permissions.savings_has_permission",
 }
