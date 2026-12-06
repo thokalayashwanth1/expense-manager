@@ -9,8 +9,31 @@ from expense_manager.expense_manager.doctype.expense.expense import (
 )
 from expense_manager.expense_manager.factories import make_category, make_dependent, make_user
 
-
 class TestExpense(FrappeTestCase):
+
+
+    def test_individual_cannot_record_expense_for_another_familys_dependent(self):
+        other_guardian = make_user(
+            "test.other.guardian@example.com", "Individual"
+        )
+        other_child = "test.other.child@example.com"
+
+        make_dependent(other_child, other_guardian)
+
+        frappe.set_user(self.guardian)
+
+        try:
+            with self.assertRaises(frappe.PermissionError):
+                create_expense(
+                    other_child,
+                    self.food,
+                    50,
+                    "Unauthorized expense",
+                    "Manual",
+                )
+        finally:
+            frappe.set_user("Administrator")
+
     def setUp(self):
         self.guardian = make_user("test.guardian@example.com", "Individual")
         self.child = "test.child@example.com"
@@ -22,6 +45,25 @@ class TestExpense(FrappeTestCase):
         frappe.set_user("Administrator")
         frappe.db.rollback()
 
+    def test_zero_amount_is_rejected(self):
+        with self.assertRaises(frappe.ValidationError):
+            create_expense(
+                self.guardian,
+                self.food,
+                0,
+                "Zero amount test",
+                "Manual",
+            )
+
+    def test_negative_amount_is_rejected(self):
+        with self.assertRaises(frappe.ValidationError):
+            create_expense(
+                self.guardian,
+                self.food,
+                -100,
+                "Negative amount test",
+                "Manual",
+            )
     def test_overspending_a_budget_notifies_the_user(self):
         today = getdate()
         frappe.get_doc(
