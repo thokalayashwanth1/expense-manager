@@ -123,21 +123,53 @@ def get_dependents():
     ]
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def set_pocket_money(dependent, amount):
-    frappe.has_permission("Dependent", doc=dependent, throw=True)
-    date = getdate()
-    filters = {"dependent": dependent, "month": str(date.month), "year": date.year}
+    # Only Individual users (parents) can allocate pocket money.
+    frappe.only_for("Individual")
+
+    # Fetch the dependent record.
+    dependent_doc = frappe.get_doc("Dependent", dependent)
+
+    # Ensure this dependent belongs to the logged-in parent.
+    if dependent_doc.parent_user != frappe.session.user:
+        frappe.throw(
+            "You can only allocate pocket money to your own dependents.",
+            frappe.PermissionError,
+        )
+
+    # Validate the amount.
+    amount = frappe.utils.flt(amount)
+
+    if amount < 0:
+        frappe.throw("Pocket money cannot be negative.")
+
+    # Get current month and year.
+    date = frappe.utils.getdate()
+
+    filters = {
+        "dependent": dependent,
+        "month": str(date.month),
+        "year": date.year,
+    }
+
+    # Find existing monthly allocation.
     name = frappe.db.exists("Pocket Money Allocation", filters)
+
     allocation = (
         frappe.get_doc("Pocket Money Allocation", name)
         if name
         else frappe.new_doc("Pocket Money Allocation")
     )
-    allocation.update({**filters, "amount": amount})
-    allocation.save(ignore_permissions=True)
-    return allocation.name
 
+    allocation.update({
+        **filters,
+        "amount": amount,
+    })
+
+    allocation.save(ignore_permissions=True)
+
+    return allocation.name
 
 @frappe.whitelist()
 def add_expense(category, amount, description=None):
