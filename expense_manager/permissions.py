@@ -72,23 +72,22 @@ def budget_query(user):
     return f"`tabBudget`.user = {frappe.db.escape(user)}"
 
 
-def dependent_has_permission(doc, user=None, permission_type=None):
+def dependent_has_permission(doc, user=None, ptype=None):
     user = user or frappe.session.user
 
     if user == "Administrator":
         return None
 
-    if permission_type == "read":
+    if ptype == "read":
         return user in (doc.user, doc.parent_user)
 
-    if permission_type in ("write", "create"):
+    if ptype in ("create", "write"):
         return user == doc.parent_user
 
-    if permission_type == "delete":
+    if ptype == "delete":
         return False
 
     return None
-
 
 def expense_has_permission(doc, user=None, permission_type=None):
     user = user or frappe.session.user
