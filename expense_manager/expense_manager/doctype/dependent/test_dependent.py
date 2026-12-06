@@ -10,6 +10,11 @@ from expense_manager.expense_manager.doctype.dependent.dependent import (
 from expense_manager.expense_manager.doctype.expense.expense import create_expense
 from expense_manager.expense_manager.factories import PASSWORD, make_category, make_dependent, make_user
 
+from expense_manager.expense_manager.doctype.dependent.dependent import (
+    get_pocket_money_balance,
+    roll_over_all,
+    roll_over_to_savings,
+)
 
 class TestDependent(FrappeTestCase):
     def setUp(self):
@@ -105,3 +110,42 @@ class TestDependent(FrappeTestCase):
 
         self.assertEqual(len(entries), 1)
         self.assertEqual(entries[0].amount, 950)
+
+    def test_automatic_rollover_saves_previous_month_balance(self):
+        previous_month = add_months(getdate(), -1)
+
+        frappe.get_doc({
+            "doctype": "Pocket Money Allocation",
+            "dependent": self.dependent,
+            "month": str(previous_month.month),
+            "year": previous_month.year,
+            "amount": 500,
+        }).insert()
+
+        roll_over_all()
+
+        filters = {
+            "dependent": self.dependent,
+            "month": str(previous_month.month),
+            "year": previous_month.year,
+        }
+
+        entries = frappe.get_all(
+            "Savings Entry",
+            filters=filters,
+            fields=["amount"],
+        )
+
+        self.assertEqual(len(entries), 1)
+        self.assertEqual(entries[0].amount, 500)
+
+        roll_over_all()
+
+        entries = frappe.get_all(
+            "Savings Entry",
+            filters=filters,
+            fields=["amount"],
+        )
+
+        self.assertEqual(len(entries), 1)
+        self.assertEqual(entries[0].amount, 500)
