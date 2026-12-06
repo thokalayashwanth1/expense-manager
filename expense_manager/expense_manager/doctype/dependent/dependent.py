@@ -38,26 +38,53 @@ def get_pocket_money_balance(dependent, date=None):
     }
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def roll_over_to_savings(dependent, date=None):
     date = getdate(date)
+    today = getdate()
+
+    if (date.month, date.year) != (today.month, today.year):
+        frappe.throw(
+            "You can only roll over the current month's balance.",
+            frappe.PermissionError,
+        )
+
+    return _roll_over_to_savings(dependent, date)
+
+
+def _roll_over_to_savings(dependent, date):
+    date = getdate(date)
     balance = get_pocket_money_balance(dependent, date)["balance"]
+
     if balance <= 0:
         return 0
 
-    frappe.get_doc(
-        {
+    filters = {
+        "dependent": dependent,
+        "month": str(date.month),
+        "year": date.year,
+    }
+
+    existing_name = frappe.db.get_value(
+        "Savings Entry", filters, "name"
+    )
+
+    if existing_name:
+        savings = frappe.get_doc("Savings Entry", existing_name)
+        savings.amount = (savings.amount or 0) + balance
+        savings.save(ignore_permissions=True)
+    else:
+        frappe.get_doc({
             "doctype": "Savings Entry",
-            "dependent": dependent,
-            "month": str(date.month),
-            "year": date.year,
+            **filters,
             "amount": balance,
-        }
-    ).insert(ignore_permissions=True)
+        }).insert(ignore_permissions=True)
+
     return balance
 
 
 def roll_over_all():
     date = add_months(getdate(), -1)
+
     for dependent in frappe.get_all("Dependent", pluck="name"):
-        roll_over_to_savings(dependent, date)
+        _roll_over_to_savings(dependent, date)

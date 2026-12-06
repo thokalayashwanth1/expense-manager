@@ -1,6 +1,6 @@
 import frappe
 from frappe.tests.utils import FrappeTestCase
-from frappe.utils import getdate
+from frappe.utils import add_months, getdate
 
 from expense_manager.api import add_dependent
 from expense_manager.expense_manager.doctype.dependent.dependent import (
@@ -74,3 +74,34 @@ class TestDependent(FrappeTestCase):
             frappe.db.exists("Dependent", {"user": "test.kidtwo@example.com", "parent_user": self.guardian})
         )
         self.assertIn("Dependent", frappe.get_roles("test.kidtwo@example.com"))
+
+    def test_rollover_rejects_another_month(self):
+        previous_month = add_months(getdate(), -1)
+
+        with self.assertRaises(frappe.PermissionError):
+            roll_over_to_savings(self.dependent, previous_month)
+
+    def test_rollover_updates_existing_savings_entry(self):
+        create_expense(self.child, self.food, 250, "snacks", "Manual")
+
+        self.assertEqual(roll_over_to_savings(self.dependent), 750)
+
+        allocation = frappe.db.get_value(
+            "Pocket Money Allocation",
+            {"dependent": self.dependent},
+            "name",
+        )
+        frappe.db.set_value(
+            "Pocket Money Allocation", allocation, "amount", 1200
+        )
+
+        self.assertEqual(roll_over_to_savings(self.dependent), 200)
+
+        entries = frappe.get_all(
+            "Savings Entry",
+            filters={"dependent": self.dependent},
+            fields=["amount"],
+        )
+
+        self.assertEqual(len(entries), 1)
+        self.assertEqual(entries[0].amount, 950)
