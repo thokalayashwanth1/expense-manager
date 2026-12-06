@@ -95,10 +95,10 @@ def expense_has_permission(doc, user=None, ptype=None):
     if user == "Administrator":
         return None
 
-    if permission_type == "read":
+    if ptype == "read":
         return doc.spent_by in get_family(user)
 
-    if permission_type in ("write", "delete"):
+    if ptype in ("write", "delete"):
         if doc.spent_by != user:
             return False
 
@@ -115,10 +115,10 @@ def budget_has_permission(doc, user=None, ptype=None):
     if user == "Administrator":
         return None
 
-    if permission_type == "create":
+    if ptype == "create":
         return doc.user == user
 
-    if permission_type in ("read", "write", "delete"):
+    if ptype in ("read", "write", "delete"):
         if doc.user != user:
             return False
 
@@ -141,10 +141,10 @@ def allocation_has_permission(doc, user=None, ptype=None):
     if not dependent:
         return False
 
-    if permission_type == "read":
+    if ptype == "read":
         return user in (dependent.user, dependent.parent_user)
 
-    if permission_type in ("create", "write", "delete"):
+    if ptype in ("create", "write", "delete"):
         return user == dependent.parent_user
 
     return None
@@ -166,10 +166,10 @@ def savings_has_permission(doc, user=None, ptype=None):
     if not dependent:
         return False
 
-    if permission_type == "read":
+    if ptype == "read":
         return user in (dependent.user, dependent.parent_user)
 
-    if permission_type in ("create", "write", "delete"):
+    if ptype in ("create", "write", "delete"):
         return False
 
     return None
