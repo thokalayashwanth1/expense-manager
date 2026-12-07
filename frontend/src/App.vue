@@ -11,7 +11,10 @@ const profile = createResource({ url: 'expense_manager.api.get_profile', auto: t
   <FrappeUIProvider>
     <div class="h-screen bg-surface-base text-ink-gray-8">
       <template v-if="profile.data">
-        <PortalShell v-if="profile.data.dependent">
+        <PortalShell
+          v-if="profile.data.dependent"
+          :profile="profile.data"
+        >
           <Portal :profile="profile.data" />
         </PortalShell>
         <AppLayout v-else :profile="profile.data" />

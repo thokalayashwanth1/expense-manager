@@ -3,10 +3,10 @@ import { computed, ref, watch } from "vue";
 import { Avatar, Button, TabButtons, createListResource, createResource } from "frappe-ui";
 import { BarChart, DonutChart } from "frappe-ui/charts";
 import { List, ListCell, ListRow } from "frappe-ui/list";
-import { categoryIcon } from "../categoryIcons";
 import PageTitle from "../components/PageTitle.vue";
 import QuickAddExpense from "../components/QuickAddExpense.vue";
 import StatCard from "../components/StatCard.vue";
+import TopCategories from "../components/TopCategories.vue";
 import BudgetBar from "../components/BudgetBar.vue";
 import { barClass, formatMoney, totalsBy } from "../format";
 
@@ -59,14 +59,6 @@ const budgetPercent = computed(() =>
 const overspent = computed(() => (budgets.data || []).filter((budget) => budget.spent > budget.amount));
 const byCategory = computed(() => totalsBy(rows.value, "category"));
 const byPerson = computed(() => totalsBy(rows.value, "spent_by"));
-
-const topCategories = computed(() =>
-  byCategory.value.slice(0, 6).map((item) => ({
-    ...item,
-    share: totalSpent.value ? Math.round((item.total / totalSpent.value) * 100) : 0,
-    width: (item.total / byCategory.value[0].total) * 100,
-  })),
-);
 
 const budgetRows = computed(() =>
   [...(budgets.data || [])]
@@ -148,29 +140,7 @@ const cards = computed(() => [
         />
       </div>
 
-      <section class="h-80 overflow-hidden rounded-6 border bg-surface-elevation-1 p-4">
-        <h2 class="mb-3 text-base font-semibold text-ink-gray-8">Top categories</h2>
-        <p v-if="!topCategories.length" class="text-sm text-ink-gray-5">No expenses in this period.</p>
-        <ul class="h-60 space-y-3 overflow-y-auto pr-1">
-          <li v-for="item in topCategories" :key="item.label" class="flex items-center gap-3">
-            <span class="grid size-9 shrink-0 place-content-center rounded-6 bg-surface-gray-2">
-              <span :class="categoryIcon(item.label)" class="size-4 text-ink-gray-6" aria-hidden="true" />
-            </span>
-            <div class="min-w-0 flex-1">
-              <div class="flex justify-between text-sm text-ink-gray-8">
-                <span class="truncate">{{ item.label }}</span>
-                <span class="font-medium">{{ formatMoney(item.total) }}</span>
-              </div>
-              <div class="mt-1 flex items-center gap-2">
-                <div class="h-1.5 flex-1 rounded bg-surface-gray-2">
-                  <div class="h-1.5 rounded bg-surface-gray-7" :style="{ width: `${item.width}%` }" />
-                </div>
-                <span class="w-9 text-right text-xs text-ink-gray-5">{{ item.share }}%</span>
-              </div>
-            </div>
-          </li>
-        </ul>
-      </section>
+      <TopCategories :items="byCategory" :total="totalSpent" />
     </div>
 
     <div class="grid gap-3 lg:grid-cols-2">
