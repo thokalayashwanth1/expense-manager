@@ -10,3 +10,4 @@ node_modules
 # Built by the frontend
 expense_manager/public/frontend
 expense_manager/www/expense_manager.html
+.ruff_cache/
