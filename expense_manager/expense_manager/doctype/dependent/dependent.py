@@ -1,4 +1,5 @@
 import frappe
+from frappe import _
 from frappe.model.document import Document
 from frappe.utils import add_months, getdate
 
@@ -6,7 +7,23 @@ from expense_manager.expense_manager.doctype.expense.expense import get_month_sp
 
 
 class Dependent(Document):
-    pass
+    def validate(self):
+        # user and parent_user are "set only once", so checking when the record is created is enough
+        if self.is_new():
+            self.validate_ownership()
+
+    def validate_ownership(self):
+        session_user = frappe.session.user
+        if self.parent_user != session_user and "System Manager" not in frappe.get_roles(session_user):
+            frappe.throw(_("You can only add your own dependents."), frappe.PermissionError)
+
+        # an existing individual must not be turned into someone's dependent
+        roles = frappe.get_roles(self.user)
+        if self.user == self.parent_user or "Dependent" not in roles or "Individual" in roles:
+            frappe.throw(_("{0} cannot be added as a dependent.").format(self.user))
+
+        if frappe.db.exists("Dependent", {"user": self.user, "name": ["!=", self.name]}):
+            frappe.throw(_("{0} is already a dependent.").format(self.user), frappe.DuplicateEntryError)
 
 
 def get_month_amount(doctype, dependent, date):

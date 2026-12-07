@@ -149,3 +149,31 @@ class TestDependent(FrappeTestCase):
 
         self.assertEqual(len(entries), 1)
         self.assertEqual(entries[0].amount, 500)
+
+    def test_individual_cannot_claim_another_individual_as_a_dependent(self):
+        other = make_user("test.other@example.com", "Individual")
+        claim = {"doctype": "Dependent", "dependent_name": "x", "user": other, "parent_user": self.guardian}
+        frappe.set_user(self.guardian)
+        with self.assertRaises(frappe.ValidationError):
+            frappe.get_doc(claim).insert()
+
+    def test_individual_cannot_add_a_dependent_under_another_parent(self):
+        other_parent = make_user("test.otherparent@example.com", "Individual")
+        free_child = make_user("test.freechild@example.com", "Dependent")
+        claim = {"doctype": "Dependent", "dependent_name": "x", "user": free_child, "parent_user": other_parent}
+        frappe.set_user(self.guardian)
+        with self.assertRaises(frappe.PermissionError):
+            frappe.get_doc(claim).insert()
+
+    def test_a_user_cannot_be_a_dependent_twice(self):
+        other_parent = make_user("test.otherparent@example.com", "Individual")
+        claim = {"doctype": "Dependent", "dependent_name": "x", "user": self.child, "parent_user": other_parent}
+        with self.assertRaises(frappe.DuplicateEntryError):
+            frappe.get_doc(claim).insert()
+
+    def test_a_dependent_cannot_be_moved_to_another_parent(self):
+        other_parent = make_user("test.otherparent@example.com", "Individual")
+        doc = frappe.get_doc("Dependent", self.dependent)
+        doc.parent_user = other_parent
+        with self.assertRaises(frappe.CannotChangeConstantError):
+            doc.save()
