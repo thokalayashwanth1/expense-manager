@@ -1,9 +1,11 @@
 import frappe
+from frappe import _
 from frappe.query_builder.functions import Sum
 from frappe.utils import (
 	add_days,
 	add_months,
 	cint,
+	flt,
 	get_first_day,
 	get_first_day_of_week,
 	get_fullname,
@@ -94,20 +96,23 @@ def get_budget_status(date=None):
 	return [{**budget, "spent": get_month_spend(family, date, budget.category)} for budget in budgets]
 
 
+def current_period():
+	date = getdate()
+	return {"month": str(date.month), "year": date.year}
+
+
+def upsert(doctype, filters, values, ignore_permissions=False):
+	name = frappe.db.exists(doctype, filters)
+	doc = frappe.get_doc(doctype, name) if name else frappe.new_doc(doctype)
+	doc.update({**filters, **values})
+	doc.save(ignore_permissions=ignore_permissions)
+	return doc.name
+
+
 @frappe.whitelist()
 def set_budget(category, amount):
-	date = getdate()
-	filters = {
-		"user": frappe.session.user,
-		"category": category,
-		"month": str(date.month),
-		"year": date.year,
-	}
-	name = frappe.db.exists("Budget", filters)
-	budget = frappe.get_doc("Budget", name) if name else frappe.new_doc("Budget")
-	budget.update({**filters, "amount": amount})
-	budget.save()
-	return budget.name
+	filters = {"user": frappe.session.user, "category": category, **current_period()}
+	return upsert("Budget", filters, {"amount": amount})
 
 
 @frappe.whitelist()
@@ -131,43 +136,14 @@ def get_dependents():
 def set_pocket_money(dependent, amount):
 	frappe.only_for("Individual")
 
-	dependent_doc = frappe.get_doc("Dependent", dependent)
-
-	if dependent_doc.parent_user != frappe.session.user:
+	if frappe.db.get_value("Dependent", dependent, "parent_user") != frappe.session.user:
 		frappe.throw(
-			"You can only allocate pocket money to your own dependents.",
+			_("You can only allocate pocket money to your own dependents."),
 			frappe.PermissionError,
 		)
 
-	amount = frappe.utils.flt(amount)
-
-	if amount < 0:
-		frappe.throw("Pocket money cannot be negative.")
-
-	date = frappe.utils.getdate()
-
-	filters = {
-		"dependent": dependent,
-		"month": str(date.month),
-		"year": date.year,
-	}
-
-	name = frappe.db.exists("Pocket Money Allocation", filters)
-
-	allocation = (
-		frappe.get_doc("Pocket Money Allocation", name) if name else frappe.new_doc("Pocket Money Allocation")
-	)
-
-	allocation.update(
-		{
-			**filters,
-			"amount": amount,
-		}
-	)
-
-	allocation.save(ignore_permissions=True)
-
-	return allocation.name
+	filters = {"dependent": dependent, **current_period()}
+	return upsert("Pocket Money Allocation", filters, {"amount": flt(amount)}, ignore_permissions=True)
 
 
 @frappe.whitelist()
