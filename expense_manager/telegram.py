@@ -16,6 +16,7 @@ from expense_manager.expense_manager.doctype.expense.expense import (
 	get_budget,
 	get_month_spend,
 )
+from expense_manager.permissions import get_family
 
 LINK_CODE_TTL = 600
 GEMINI_ATTEMPTS = 3
@@ -112,8 +113,6 @@ def build_summary(expense):
 	budget = get_budget(owner, expense.category, date)
 
 	if budget:
-		from expense_manager.permissions import get_family
-
 		spent = get_month_spend(get_family(owner), date, expense.category)
 		summary += (
 			f" {expense.category} budget: {format_amount(spent)} of {format_amount(budget)} used this month."

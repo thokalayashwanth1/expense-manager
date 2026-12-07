@@ -93,8 +93,6 @@ def expense_has_permission(doc, user=None, ptype=None):
 		if doc.spent_by != user:
 			return False
 
-		# Let normal DocType role permissions decide
-		# whether this user can edit or delete.
 		return None
 
 	return None

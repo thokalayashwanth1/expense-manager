@@ -25,7 +25,6 @@ class Dependent(Document):
 		if self.parent_user != session_user and "System Manager" not in frappe.get_roles(session_user):
 			frappe.throw(_("You can only add your own dependents."), frappe.PermissionError)
 
-		# an existing individual must not be turned into someone's dependent
 		roles = frappe.get_roles(self.user)
 		if self.user == self.parent_user or "Dependent" not in roles or "Individual" in roles:
 			frappe.throw(_("{0} cannot be added as a dependent.").format(self.user))
