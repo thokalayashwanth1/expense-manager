@@ -24,7 +24,7 @@ A Frappe app for managing personal and family expenses. Individuals set up categ
 - **Quick add:** a button on the dashboard opens a modal to record an expense without leaving the page.
 - **Overspend banner:** categories over budget are flagged at the top of the dashboard, with the amount over.
 - **Expenses page:** every expense, newest first, with who spent it and whether it came from Telegram. It refreshes every 10 seconds, so a voice note appears without a reload. It can be filtered by category.
-- **Categories:** archive a category instead of deleting it, so old expenses keep their history, and restore it later. Archived categories disappear from forms and from the bot.
+- **Categories:** archive a category instead of deleting it, so old expenses keep their history, and restore it later. Only an admin (System Manager) can archive or restore, because categories are shared by all users. Archived categories disappear from forms and from the bot.
 - **Allowed categories per dependent:** switch off categories a dependent should not use. The rule is enforced on the server, so it covers the portal and the Telegram bot.
 - **Reports:** a six month spending trend, breakdowns by category and person for a week or a month, budget utilisation, and a CSV download.
 - **Telegram page:** generate a one-time six digit code to link a Telegram account, see whether it is linked, and unlink it.
