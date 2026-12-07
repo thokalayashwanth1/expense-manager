@@ -232,7 +232,7 @@ Visit `/expense_manager`. Individuals see the dashboard, budgets and dependents 
 
 ## 7. Demo Video
 
-**Watch the walkthrough:** [Demo video](https://drive.google.com/file/d/1miuGEbPIKu3QA3Q2-QDN7J93ds8Jllow/view?usp=drive_link)
+**Watch the walkthrough:** [Demo video](https://drive.google.com/file/d/1ks4aTOW7oaTUM_3-8P0WEAK5EYtg7tON/view?usp=drive_link).
 
 ## 8. Screenshots
 
@@ -268,11 +268,7 @@ Six month trend, breakdowns by category and person, budget utilisation, and CSV 
 
 ### Dependent portal
 
-The redesigned dependent portal features a dashboard-style left sidebar matching the Administrator interface.
-
-Features include pocket money summary cards, spending analytics, category breakdown, recent expenses, savings rollover and Telegram integration.
-
-Navigation includes Overview, Add expense, Recent expenses and Telegram.
+Sidebar layout like the admin app, but limited to a dependent's own pocket money, expenses, savings rollover and Telegram.
 
 ![Dependent Portal](docs/screenshots/portal.png)
 
