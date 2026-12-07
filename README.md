@@ -268,7 +268,7 @@ Six month trend, breakdowns by category and person, budget utilisation, and CSV 
 
 ### Dependent portal
 
-Sidebar layout like the admin app, but limited to a dependent's own pocket money, expenses, savings rollover and Telegram.
+What a dependent sees: balance, add expense, recent spending, and rollover to savings.
 
 ![Dependent Portal](docs/screenshots/portal.png)
 
