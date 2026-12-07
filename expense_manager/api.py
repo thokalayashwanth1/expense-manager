@@ -188,6 +188,8 @@ def get_allowed_categories():
 
 @frappe.whitelist()
 def set_category_enabled(category, enabled):
+	# categories are shared by every user, so only an admin may archive or restore
+	frappe.only_for("System Manager")
 	doc = frappe.get_doc("Expense Category", category)
 	doc.enabled = 1 if sbool(enabled) else 0
 	doc.save()

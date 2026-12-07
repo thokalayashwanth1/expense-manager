@@ -6,7 +6,7 @@ import time
 import frappe
 import requests
 from frappe.integrations.utils import make_post_request
-from frappe.utils import cstr, get_fullname, getdate
+from frappe.utils import cstr, flt, get_fullname, getdate
 
 from expense_manager.expense_manager.doctype.dependent.dependent import get_pocket_money_balance
 from expense_manager.expense_manager.doctype.expense.expense import (
@@ -100,9 +100,13 @@ def get_family_members(user):
 	return {member.dependent_name: member.user for member in members}
 
 
+def format_amount(value):
+	return f"{flt(value, 2):,.2f}".removesuffix(".00")
+
+
 def build_summary(expense):
 	date = getdate(expense.expense_date)
-	summary = f"Recorded {expense.amount:g} under {expense.category} for {get_fullname(expense.spent_by)}."
+	summary = f"Recorded {format_amount(expense.amount)} under {expense.category} for {get_fullname(expense.spent_by)}."
 
 	owner = budget_owner(expense.spent_by)
 	budget = get_budget(owner, expense.category, date)
@@ -111,11 +115,13 @@ def build_summary(expense):
 		from expense_manager.permissions import get_family
 
 		spent = get_month_spend(get_family(owner), date, expense.category)
-		summary += f" {expense.category} budget: {spent:g} of {budget:g} used this month."
+		summary += (
+			f" {expense.category} budget: {format_amount(spent)} of {format_amount(budget)} used this month."
+		)
 
 	dependent = frappe.db.get_value("Dependent", {"user": expense.spent_by})
 	if dependent:
-		summary += f" Pocket money left: {get_pocket_money_balance(dependent)['balance']:g}."
+		summary += f" Pocket money left: {format_amount(get_pocket_money_balance(dependent)['balance'])}."
 
 	return summary
 
