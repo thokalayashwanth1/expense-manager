@@ -30,9 +30,17 @@ A Frappe app for managing personal and family expenses. Individuals set up categ
 - **Telegram page:** generate a one-time six digit code to link a Telegram account, see whether it is linked, and unlink it.
 
 ### Dependent (web portal, no Desk access)
-- See pocket money left this month, with allocated, spent and saved amounts.
-- Add expenses and see recent spending.
-- Roll unused pocket money over to savings, manually or automatically at month end.
+
+* Dedicated sidebar navigation matching the Administrator dashboard.
+* Sidebar includes Overview, Add expense, Recent expenses and Telegram.
+* Collapsible desktop sidebar with responsive mobile navigation.
+* Dashboard displaying pocket money remaining, allocated amount, total spent and savings.
+* Visual spending analytics with category-wise donut chart and top categories.
+* Add expenses directly through the portal using the quick expense form.
+* View recent expenses with amounts and categories.
+* Roll unused pocket money into savings manually or automatically at month end.
+* Telegram account linking and expense tracking.
+* Secure dependent access without Frappe Desk permissions.
 
 ### Telegram bot
 - Send a voice note such as "I spent 200 on Zomato". The bot transcribes it, extracts the amount, category and description, creates the expense, and replies with a summary and the remaining budget.
@@ -259,9 +267,14 @@ Six month trend, breakdowns by category and person, budget utilisation, and CSV 
 ![Reports](docs/screenshots/reports.png)
 
 ### Dependent portal
-What a dependent sees: balance, add expense, recent spending, and rollover to savings.
 
-![Dependent portal](docs/screenshots/portal.png)
+The redesigned dependent portal features a dashboard-style left sidebar matching the Administrator interface.
+
+Features include pocket money summary cards, spending analytics, category breakdown, recent expenses, savings rollover and Telegram integration.
+
+Navigation includes Overview, Add expense, Recent expenses and Telegram.
+
+![Dependent Portal](docs/screenshots/portal.png)
 
 ### Telegram account link
 A one-time code generated in the app and sent to the bot as `/link CODE`.
