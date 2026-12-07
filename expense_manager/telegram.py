@@ -14,6 +14,7 @@ from expense_manager.expense_manager.doctype.expense.expense import (
     create_expense,
     get_budget,
     get_month_spend,
+    budget_owner,
 )
 
 LINK_CODE_TTL = 600
@@ -104,13 +105,22 @@ def get_family_members(user):
 def build_summary(expense):
     date = getdate(expense.expense_date)
     summary = f"Recorded {expense.amount:g} under {expense.category} for {get_fullname(expense.spent_by)}."
-    budget = get_budget(expense.spent_by, expense.category, date)
+
+    owner = budget_owner(expense.spent_by)
+    budget = get_budget(owner, expense.category, date)
+
     if budget:
-        spent = get_month_spend(expense.spent_by, date, expense.category)
+        from expense_manager.permissions import get_family
+
+        spent = get_month_spend(
+            get_family(owner), date, expense.category
+        )
         summary += f" {expense.category} budget: {spent:g} of {budget:g} used this month."
+
     dependent = frappe.db.get_value("Dependent", {"user": expense.spent_by})
     if dependent:
         summary += f" Pocket money left: {get_pocket_money_balance(dependent)['balance']:g}."
+
     return summary
 
 

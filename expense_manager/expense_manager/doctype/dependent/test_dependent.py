@@ -1,6 +1,7 @@
 import frappe
 from frappe.tests.utils import FrappeTestCase
-from frappe.utils import add_months, getdate
+from frappe.utils import add_months, getdate, get_last_day
+from unittest.mock import patch
 
 from expense_manager.api import add_dependent
 from expense_manager.expense_manager.doctype.dependent.dependent import (
@@ -37,6 +38,38 @@ class TestDependent(FrappeTestCase):
         frappe.set_user("Administrator")
         frappe.db.rollback()
 
+
+    def _roll_over_at_month_end(self, dependent):
+        real_getdate = getdate
+        month_end = getdate(get_last_day(getdate()))
+
+        def mocked_getdate(value=None):
+            if value is None:
+                return month_end
+            return real_getdate(value)
+
+        with patch(
+            "expense_manager.expense_manager.doctype.dependent.dependent.getdate",
+            side_effect=mocked_getdate,
+        ):
+            return roll_over_to_savings(dependent)
+
+    def test_manual_rollover_rejects_before_month_end(self):
+        real_getdate = getdate
+        middle_of_month = getdate().replace(day=15)
+
+        def mocked_getdate(value=None):
+            if value is None:
+                return middle_of_month
+            return real_getdate(value)
+
+        with patch(
+            "expense_manager.expense_manager.doctype.dependent.dependent.getdate",
+            side_effect=mocked_getdate,
+        ):
+            with self.assertRaises(frappe.PermissionError):
+                roll_over_to_savings(self.dependent)
+
     def test_balance_is_allocation_minus_spend(self):
         create_expense(self.child, self.food, 250, "snacks", "Manual")
         balance = get_pocket_money_balance(self.dependent)
@@ -46,15 +79,15 @@ class TestDependent(FrappeTestCase):
 
     def test_rollover_moves_the_balance_once(self):
         create_expense(self.child, self.food, 250, "snacks", "Manual")
-        self.assertEqual(roll_over_to_savings(self.dependent), 750)
-        self.assertEqual(roll_over_to_savings(self.dependent), 0)
+        self.assertEqual(self._roll_over_at_month_end(self.dependent), 750)
+        self.assertEqual(self._roll_over_at_month_end(self.dependent), 0)
         balance = get_pocket_money_balance(self.dependent)
         self.assertEqual(balance["balance"], 0)
         self.assertEqual(balance["total_savings"], 750)
 
     def test_overspent_dependent_rolls_over_nothing(self):
         create_expense(self.child, self.food, 1200, "big", "Manual")
-        self.assertEqual(roll_over_to_savings(self.dependent), 0)
+        self.assertEqual(self._roll_over_at_month_end(self.dependent), 0)
         self.assertEqual(frappe.get_all("Savings Entry", filters={"dependent": self.dependent}), [])
 
     def test_dependent_cannot_read_another_dependents_data(self):
@@ -89,7 +122,7 @@ class TestDependent(FrappeTestCase):
     def test_rollover_updates_existing_savings_entry(self):
         create_expense(self.child, self.food, 250, "snacks", "Manual")
 
-        self.assertEqual(roll_over_to_savings(self.dependent), 750)
+        self.assertEqual(self._roll_over_at_month_end(self.dependent), 750)
 
         allocation = frappe.db.get_value(
             "Pocket Money Allocation",
@@ -100,7 +133,7 @@ class TestDependent(FrappeTestCase):
             "Pocket Money Allocation", allocation, "amount", 1200
         )
 
-        self.assertEqual(roll_over_to_savings(self.dependent), 200)
+        self.assertEqual(self._roll_over_at_month_end(self.dependent), 200)
 
         entries = frappe.get_all(
             "Savings Entry",

@@ -1,16 +1,27 @@
 import frappe
 from frappe import _
 from frappe.model.document import Document
-from frappe.utils import add_months, getdate
+from frappe.utils import add_months, getdate, get_last_day
 
 from expense_manager.expense_manager.doctype.expense.expense import get_month_spend
 
 
 class Dependent(Document):
     def validate(self):
-        # user and parent_user are "set only once", so checking when the record is created is enough
         if self.is_new():
             self.validate_ownership()
+            return
+
+        previous = self.get_doc_before_save()
+
+        if previous and (
+            self.user != previous.user
+            or self.parent_user != previous.parent_user
+        ):
+            frappe.throw(
+                _("A dependent's user and parent cannot be changed after creation."),
+                frappe.CannotChangeConstantError,
+            )
 
     def validate_ownership(self):
         session_user = frappe.session.user
@@ -62,7 +73,13 @@ def roll_over_to_savings(dependent, date=None):
 
     if (date.month, date.year) != (today.month, today.year):
         frappe.throw(
-            "You can only roll over the current month's balance.",
+            _("You can only roll over the current month's balance."),
+            frappe.PermissionError,
+        )
+
+    if today != getdate(get_last_day(date)):
+        frappe.throw(
+            _("You can only roll over unused pocket money on the last day of the month."),
             frappe.PermissionError,
         )
 
