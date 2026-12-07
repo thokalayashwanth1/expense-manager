@@ -6,14 +6,12 @@ from frappe.utils import cint, cstr, flt
 
 class SavingsEntry(Document):
 	def validate(self):
-		# Savings amount must be greater than zero.
 		if flt(self.amount) <= 0:
 			frappe.throw(
 				_("Savings amount must be greater than zero."),
 				frappe.ValidationError,
 			)
 
-		# Validate month.
 		month = cstr(self.month).strip()
 
 		if month not in {str(i) for i in range(1, 13)}:
@@ -22,14 +20,12 @@ class SavingsEntry(Document):
 				frappe.ValidationError,
 			)
 
-		# Validate year.
 		if cint(self.year) <= 0:
 			frappe.throw(
 				_("Please enter a valid savings year."),
 				frappe.ValidationError,
 			)
 
-		# Prevent duplicate savings entries for the same month.
 		existing = frappe.db.get_value(
 			"Savings Entry",
 			{
