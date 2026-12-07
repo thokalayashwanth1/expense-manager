@@ -61,7 +61,7 @@ app_license = "mit"
 
 # website user home page (by Role)
 role_home_page = {
-    "Dependent": "expense_manager",
+	"Dependent": "expense_manager",
 }
 
 # Generators
@@ -70,7 +70,7 @@ role_home_page = {
 # automatically create page for each record of this doctype
 # website_generators = ["Web Page"]
 website_route_rules = [
-    {"from_route": "/expense_manager/<path:app_path>", "to_route": "expense_manager"},
+	{"from_route": "/expense_manager/<path:app_path>", "to_route": "expense_manager"},
 ]
 
 # Jinja
@@ -138,11 +138,11 @@ website_route_rules = [
 # Permissions evaluated in scripted ways
 
 permission_query_conditions = {
-    "Expense": "expense_manager.permissions.expense_query",
-    "Dependent": "expense_manager.permissions.dependent_query",
-    "Pocket Money Allocation": "expense_manager.permissions.allocation_query",
-    "Savings Entry": "expense_manager.permissions.savings_query",
-    "Budget": "expense_manager.permissions.budget_query",
+	"Expense": "expense_manager.permissions.expense_query",
+	"Dependent": "expense_manager.permissions.dependent_query",
+	"Pocket Money Allocation": "expense_manager.permissions.allocation_query",
+	"Savings Entry": "expense_manager.permissions.savings_query",
+	"Budget": "expense_manager.permissions.budget_query",
 }
 
 
@@ -169,11 +169,7 @@ permission_query_conditions = {
 # Scheduled Tasks
 # ---------------
 
-scheduler_events = {
-    "monthly": [
-        "expense_manager.expense_manager.doctype.dependent.dependent.roll_over_all"
-    ]
-}
+scheduler_events = {"monthly": ["expense_manager.expense_manager.doctype.dependent.dependent.roll_over_all"]}
 
 # Testing
 # -------
@@ -257,16 +253,15 @@ scheduler_events = {
 # ignore_translatable_strings_from = []
 
 
-
 fixtures = [
-    {"doctype": "Role", "filters": [["name", "in", ["Individual", "Dependent"]]]},
-    {"doctype": "Custom Field", "filters": [["name", "=", "User-telegram_chat_id"]]},
+	{"doctype": "Role", "filters": [["name", "in", ["Individual", "Dependent"]]]},
+	{"doctype": "Custom Field", "filters": [["name", "=", "User-telegram_chat_id"]]},
 ]
 
 has_permission = {
-    "Dependent": "expense_manager.permissions.dependent_has_permission",
-    "Expense": "expense_manager.permissions.expense_has_permission",
-    "Budget": "expense_manager.permissions.budget_has_permission",
-    "Pocket Money Allocation": "expense_manager.permissions.allocation_has_permission",
-    "Savings Entry": "expense_manager.permissions.savings_has_permission",
+	"Dependent": "expense_manager.permissions.dependent_has_permission",
+	"Expense": "expense_manager.permissions.expense_has_permission",
+	"Budget": "expense_manager.permissions.budget_has_permission",
+	"Pocket Money Allocation": "expense_manager.permissions.allocation_has_permission",
+	"Savings Entry": "expense_manager.permissions.savings_has_permission",
 }
