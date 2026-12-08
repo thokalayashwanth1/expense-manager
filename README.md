@@ -19,7 +19,7 @@ A Frappe app for managing personal and family expenses. Individuals set up categ
 ### Individual (web app)
 - **Dashboard:** total spent, a donut chart by category and a bar chart by person, with a week/month toggle. The report covers you and your dependents.
 - **Budgets:** set a monthly budget per category. A budget counts the whole household's spending in that category, yours and your dependents', and its bar turns amber near the limit and red when over.
-- **Overspend alerts:** adding an expense checks the month's total for its category against the budget and sends a notification.
+- **Overspend alerts:** adding an expense checks the month's total for its category against the budget, adds an in-app notification for the guardian and shows a red banner on the dashboard. Nothing is sent to Telegram.
 - **Dependents:** create a dependent with their own login, allocate monthly pocket money, and see each dependent's remaining balance.
 - **Quick add:** a button on the dashboard opens a modal to record an expense without leaving the page.
 - **Overspend banner:** categories over budget are flagged at the top of the dashboard, with the amount over.
@@ -30,17 +30,13 @@ A Frappe app for managing personal and family expenses. Individuals set up categ
 - **Telegram page:** generate a one-time six digit code to link a Telegram account, see whether it is linked, and unlink it.
 
 ### Dependent (web portal, no Desk access)
-
-* Dedicated sidebar navigation matching the Administrator dashboard.
-* Sidebar includes Overview, Add expense, Recent expenses and Telegram.
-* Collapsible desktop sidebar with responsive mobile navigation.
-* Dashboard displaying pocket money remaining, allocated amount, total spent and savings.
-* Visual spending analytics with category-wise donut chart and top categories.
-* Add expenses directly through the portal using the quick expense form.
-* View recent expenses with amounts and categories.
-* Roll unused pocket money into savings manually or automatically at month end.
-* Telegram account linking and expense tracking.
-* Secure dependent access without Frappe Desk permissions.
+- **Pocket money card:** how much is left this month, how much was allocated, how much was spent, and total savings.
+- **Quick add:** record an expense from a popup, limited to the categories the guardian has allowed.
+- **Charts:** a donut chart by category and a top-categories list, for this week or this month.
+- **Recent expenses:** the latest five, with amount and category.
+- **Savings rollover:** move what is left into savings on the last day of the month. If the dependent does not, the scheduler does it on the 1st.
+- **Telegram:** a dependent can link their own account and log expenses by voice note.
+- **Navigation:** a collapsible sidebar on desktop and a bottom bar on mobile. No Frappe Desk access.
 
 ### Telegram bot
 - Send a voice note such as "I spent 200 on Zomato". The bot transcribes it, extracts the amount, category and description, creates the expense, and replies with a summary and the remaining budget.
@@ -135,14 +131,19 @@ expense_manager/
 ├── permissions.py              Ownership rules for each DocType
 ├── hooks.py                    Scheduler, permissions, routing, fixtures
 ├── fixtures/                   Roles and the telegram_chat_id field
-├── expense_manager/doctype/
-│   ├── expense_category/
-│   ├── budget/
-│   ├── expense/                Overspend check, shared expense creation
-│   ├── dependent/              Pocket money balance and savings rollover
-│   ├── pocket_money_allocation/
-│   ├── savings_entry/
-│   └── expense_manager_settings/
+├── patches/                    Fills in the Settings defaults on existing sites
+├── expense_manager/
+│   ├── factories.py            Helpers that create users, categories and dependents for tests
+│   ├── monthly_record.py       Month and year checks shared by savings and pocket money
+│   └── doctype/                Each folder has the schema, the controller and its tests
+│       ├── expense_category/
+│       ├── budget/
+│       ├── expense/            Overspend check, shared expense creation
+│       ├── dependent/          Pocket money balance and savings rollover
+│       ├── dependent_blocked_category/
+│       ├── pocket_money_allocation/
+│       ├── savings_entry/
+│       └── expense_manager_settings/
 └── www/expense_manager.py      Page that serves the Vue app (the build adds expense_manager.html)
 frontend/                       Vue 3 + Vite + Frappe UI source
 ```
@@ -282,7 +283,7 @@ A voice note turned into an expense, with a budget summary in the reply.
 
 ![Telegram voice capture](docs/screenshots/telegram.png)
 
-## Tests
+## 9. Tests
 
 ```bash
 bench --site test.localhost set-config allow_tests true
@@ -291,14 +292,18 @@ bench --site test.localhost run-tests --app expense_manager
 
 The tests run on a separate site and roll back after each case. They cover the overspend notification, blocked categories, monthly spend per category, the pocket money balance, a rollover that moves the balance once and a second call that does nothing, an overspent dependent rolling over nothing, isolation between two dependents, an individual seeing their dependents' expenses, an individual adding a dependent, and a dependent's spending counting toward the guardian's budget.
 
-## 9. Known Limitations and Deferred Work
+## 10. Known Limitations and Deferred Work
 
 - **Voice only on Telegram:** the bot logs expenses from voice notes. Plain text messages get a reminder to send a voice note, and there are no chat commands such as balance or report yet.
 - **Current month only:** budgets and pocket money are set for the current month, not for past or future months.
 - **Gemini free tier:** the free quota can return timeouts or 503 errors at busy times. A failed voice note gets a polite reply and can simply be sent again.
 - **Ephemeral tunnel in development:** ngrok's free URLs can change on restart, so the webhook must be registered again.
 - **No self-service signup:** accounts are created by an administrator, and dependents are created by an individual from the Dependents page.
+- **Categories are shared:** every user sees the same list, and only an admin (System Manager) can archive or restore one.
+- **Monthly re-entry:** budgets and pocket money apply to one month. Nothing carries forward, so they are set again each month.
+- **No edit or delete:** expenses and budgets cannot be changed in the app once saved.
+- **Telegram hardening:** link codes have no attempt limit, resent updates are not de-duplicated, and a failed Telegram call can write the bot token to the error log.
 
-## License
+## 11. License
 
 MIT
