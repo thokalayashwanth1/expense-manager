@@ -1,12 +1,13 @@
 <script setup>
 import { computed, ref } from "vue";
-import { Button, FormControl, createListResource, dialog, toast } from "frappe-ui";
-import { List, ListCell, ListRow } from "frappe-ui/list";
+import { Button, FormControl, TabButtons, createListResource, dialog, toast } from "frappe-ui";
+import { List, ListCell, ListHeader, ListHeaderCell, ListRow } from "frappe-ui/list";
 import { createAction } from "../api";
 import PageTitle from "../components/PageTitle.vue";
 import SectionCard from "../components/SectionCard.vue";
 
 const newCategory = ref("");
+const tab = ref("active");
 
 const categories = createListResource({
   doctype: "Expense Category",
@@ -24,6 +25,11 @@ const setEnabled = createAction({
 
 const active = computed(() => (categories.data || []).filter((row) => row.enabled));
 const archived = computed(() => (categories.data || []).filter((row) => !row.enabled));
+const rows = computed(() => (tab.value === "active" ? active.value : archived.value));
+const tabOptions = computed(() => [
+  { label: `Active (${active.value.length})`, value: "active" },
+  { label: `Archived (${archived.value.length})`, value: "archived" },
+]);
 
 const addCategory = () =>
   categories.insert.submit(
@@ -51,31 +57,28 @@ const archive = (row) =>
 <template>
   <PageTitle title="Categories" />
 
-  <div class="mx-auto w-full max-w-[940px] space-y-5 px-3 pb-10 pt-5 sm:px-5">
-    <SectionCard title="Add category">
+  <div class="mx-auto w-full max-w-3xl space-y-4 px-3 pb-10 pt-5 sm:px-5">
+    <div class="flex flex-col items-center gap-3">
+      <TabButtons v-model="tab" :options="tabOptions" />
       <div class="flex gap-2">
-        <FormControl v-model="newCategory" type="text" placeholder="e.g. Groceries" />
+        <FormControl v-model="newCategory" type="text" placeholder="New category, e.g. Groceries" />
         <Button variant="solid" label="Add" :disabled="!newCategory" :loading="categories.insert.loading" @click="addCategory" />
       </div>
-    </SectionCard>
+    </div>
 
-    <SectionCard title="Active" :empty-text="categories.data && !active.length ? 'No active categories.' : ''">
-      <List class="-mx-3" :columns="['minmax(0,1fr)', 'auto']" :row-height="48">
-        <ListRow v-for="row in active" :key="row.name">
-          <ListCell><span class="text-base text-ink-gray-8">{{ row.name }}</span></ListCell>
-          <ListCell class="justify-end">
-            <Button variant="subtle" theme="red" label="Archive" @click="archive(row)" />
+    <SectionCard :empty-text="categories.data && !rows.length ? `No ${tab} categories.` : ''">
+      <List class="list-row-px-3" :columns="['minmax(0,1fr)', '8rem']" :row-height="48">
+        <ListHeader>
+          <ListHeaderCell>Category name</ListHeaderCell>
+          <ListHeaderCell class="justify-end">Action</ListHeaderCell>
+        </ListHeader>
+        <ListRow v-for="row in rows" :key="row.name">
+          <ListCell>
+            <span class="text-base" :class="tab === 'active' ? 'text-ink-gray-8' : 'text-ink-gray-5'">{{ row.name }}</span>
           </ListCell>
-        </ListRow>
-      </List>
-    </SectionCard>
-
-    <SectionCard v-if="archived.length" title="Archived">
-      <List class="-mx-3" :columns="['minmax(0,1fr)', 'auto']" :row-height="48">
-        <ListRow v-for="row in archived" :key="row.name">
-          <ListCell><span class="text-base text-ink-gray-5">{{ row.name }}</span></ListCell>
           <ListCell class="justify-end">
-            <Button variant="subtle" label="Restore" @click="restore(row)" />
+            <Button v-if="tab === 'active'" variant="subtle" theme="red" label="Archive" @click="archive(row)" />
+            <Button v-else variant="subtle" label="Restore" @click="restore(row)" />
           </ListCell>
         </ListRow>
       </List>
