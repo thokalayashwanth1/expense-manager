@@ -1,5 +1,6 @@
 <script setup>
 import { computed } from "vue";
+import { Progress } from "frappe-ui";
 import { categoryIcon } from "../categoryIcons";
 import { formatMoney } from "../format";
 
@@ -33,9 +34,7 @@ const rows = computed(() =>
             <span class="font-medium">{{ formatMoney(item.total) }}</span>
           </div>
           <div class="mt-1 flex items-center gap-2">
-            <div class="h-1.5 flex-1 rounded bg-surface-gray-2">
-              <div class="h-1.5 rounded bg-surface-gray-7" :style="{ width: `${item.width}%` }" />
-            </div>
+            <Progress class="flex-1" :value="item.width" size="md" />
             <span class="w-9 text-right text-xs text-ink-gray-5">{{ item.share }}%</span>
           </div>
         </div>

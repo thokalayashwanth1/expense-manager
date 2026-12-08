@@ -1,6 +1,6 @@
 <script setup>
 import { computed, ref, watch } from "vue";
-import { Avatar, Button, TabButtons, createListResource, createResource } from "frappe-ui";
+import { Alert, Avatar, Button, TabButtons, createListResource, createResource } from "frappe-ui";
 import { BarChart, DonutChart } from "frappe-ui/charts";
 import { List, ListCell, ListRow } from "frappe-ui/list";
 import PageTitle from "../components/PageTitle.vue";
@@ -110,18 +110,13 @@ const cards = computed(() => [
       <p class="mt-1 text-sm text-ink-gray-5">{{ today }} · here's where your money went</p>
     </div>
 
-    <div
+    <Alert
       v-for="budget in overspent"
       :key="budget.name"
-      role="alert"
-      class="flex items-center gap-2 rounded-6 border p-3 text-sm text-ink-gray-8"
-    >
-      <span class="lucide-triangle-alert size-4 shrink-0 text-ink-red-5" aria-hidden="true" />
-      <span>
-        <strong>Over budget:</strong> {{ budget.category }} is at {{ formatMoney(budget.spent) }} of
-        {{ formatMoney(budget.amount) }}.
-      </span>
-    </div>
+      theme="red"
+      :title="`Over budget: ${budget.category}`"
+      :description="`${formatMoney(budget.spent)} spent of ${formatMoney(budget.amount)}.`"
+    />
 
     <KpiStrip :cards="cards" />
 

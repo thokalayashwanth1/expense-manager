@@ -1,6 +1,6 @@
 <script setup>
 import { computed, ref, watch } from "vue";
-import { Avatar, Button, TabButtons, createResource } from "frappe-ui";
+import { Avatar, Button, Progress, TabButtons, createResource } from "frappe-ui";
 import { BarChart } from "frappe-ui/charts";
 import BudgetBar from "../components/BudgetBar.vue";
 import PageTitle from "../components/PageTitle.vue";
@@ -112,9 +112,7 @@ const downloadCsv = () => {
                 <span class="font-medium">{{ formatMoney(person.total) }}</span>
               </div>
               <div class="mt-1 flex items-center gap-2">
-                <div class="h-1.5 flex-1 rounded bg-surface-gray-2">
-                  <div class="h-1.5 rounded bg-surface-gray-7" :style="{ width: `${person.share}%` }" />
-                </div>
+                <Progress class="flex-1" :value="person.share" size="md" />
                 <span class="w-9 text-right text-xs text-ink-gray-5">{{ person.share }}%</span>
               </div>
             </div>
