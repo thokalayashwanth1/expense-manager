@@ -10,10 +10,12 @@ import {
   Sidebar,
   SidebarCollapseToggle,
   SidebarHeader,
+  SidebarItem,
 } from "frappe-ui";
 
 import { useIsMobile } from "../composables/useIsMobile";
 import { useSignOut } from "../composables/useSignOut";
+import { useTheme } from "../composables/useTheme";
 
 const props = defineProps({
   profile: {
@@ -53,6 +55,7 @@ const primary = links.slice(0, 3);
 const more = links.slice(3);
 
 const { confirmSignOut } = useSignOut();
+const { toggleTheme, themeLabel, themeIcon } = useTheme();
 
 const menuItems = [
   {
@@ -90,6 +93,14 @@ const go = (id) => {
           {{ link.label }}
         </button>
 
+        <button
+          type="button"
+          class="flex h-11 w-full items-center gap-3 rounded-5 px-3 text-left text-lg text-ink-gray-8"
+          @click="toggleTheme"
+        >
+          <span :class="themeIcon" class="size-5 shrink-0 text-ink-gray-5" aria-hidden="true" />
+          {{ themeLabel }}
+        </button>
         <button
           type="button"
           class="flex h-11 w-full items-center gap-3 rounded-5 px-3 text-left text-lg text-ink-red-5"
@@ -151,6 +162,7 @@ const go = (id) => {
           </button>
         </div>
 
+        <SidebarItem :label="themeLabel" :icon="themeIcon" @click="toggleTheme" />
         <SidebarCollapseToggle />
       </Sidebar>
     </template>

@@ -14,6 +14,7 @@ import {
 } from "frappe-ui";
 import { useIsMobile } from "../composables/useIsMobile";
 import { useSignOut } from "../composables/useSignOut";
+import { useTheme } from "../composables/useTheme";
 
 defineProps({ profile: { type: Object, required: true } });
 
@@ -35,6 +36,7 @@ const primary = links.slice(0, 4);
 const more = links.slice(4);
 
 const { confirmSignOut } = useSignOut();
+const { toggleTheme, themeLabel, themeIcon } = useTheme();
 
 const menuItems = [{ label: "Sign out", icon: "lucide-log-out", onClick: confirmSignOut }];
 const isActive = (to) => route.path === to;
@@ -59,6 +61,14 @@ const go = (to) => {
         >
           <span :class="link.icon" class="size-5 shrink-0 text-ink-gray-5" aria-hidden="true" />
           {{ link.label }}
+        </button>
+        <button
+          type="button"
+          class="flex h-11 w-full items-center gap-3 rounded-5 px-3 text-left text-lg text-ink-gray-8"
+          @click="toggleTheme"
+        >
+          <span :class="themeIcon" class="size-5 shrink-0 text-ink-gray-5" aria-hidden="true" />
+          {{ themeLabel }}
         </button>
         <button
           type="button"
@@ -109,6 +119,7 @@ const go = (to) => {
             :route="link.to"
           />
         </div>
+        <SidebarItem :label="themeLabel" :icon="themeIcon" @click="toggleTheme" />
         <SidebarCollapseToggle />
       </Sidebar>
     </template>
