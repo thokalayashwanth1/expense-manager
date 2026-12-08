@@ -2,6 +2,8 @@
 
 A Frappe app for managing personal and family expenses. Individuals set up categories and budgets, add dependents and allocate pocket money, and log expenses by sending a Telegram voice note. Dependents get a simple web portal for their balance, expenses and savings, with no Desk access.
 
+**Demo video:** [Watch the walkthrough](https://drive.google.com/file/d/1ks4aTOW7oaTUM_3-8P0WEAK5EYtg7tON/view?usp=drive_link)
+
 ## 1. Project Overview
 
 **Audience:** individuals managing their own spending and a family member's pocket money, such as a parent with a child, who need a low-friction way to log expenses.
@@ -19,10 +21,9 @@ A Frappe app for managing personal and family expenses. Individuals set up categ
 ### Individual (web app)
 - **Dashboard:** total spent, a donut chart by category and a bar chart by person, with a week/month toggle. The report covers you and your dependents.
 - **Budgets:** set a monthly budget per category. A budget counts the whole household's spending in that category, yours and your dependents', and its bar turns amber near the limit and red when over.
-- **Overspend alerts:** adding an expense checks the month's total for its category against the budget, adds an in-app notification for the guardian and shows a red banner on the dashboard. Nothing is sent to Telegram.
+- **Overspend alerts:** adding an expense checks the month's total for its category against the budget, adds an in-app notification for the guardian and shows a red banner on the dashboard listing each category over budget and by how much. Nothing is sent to Telegram.
 - **Dependents:** create a dependent with their own login, allocate monthly pocket money, and see each dependent's remaining balance.
 - **Quick add:** a button on the dashboard opens a modal to record an expense without leaving the page.
-- **Overspend banner:** categories over budget are flagged at the top of the dashboard, with the amount over.
 - **Expenses page:** every expense, newest first, with who spent it and whether it came from Telegram. It refreshes every 10 seconds, so a voice note appears without a reload. It can be filtered by category.
 - **Categories:** archive a category instead of deleting it, so old expenses keep their history, and restore it later. Only an admin (System Manager) can archive or restore, because categories are shared by all users. Archived categories disappear from forms and from the bot.
 - **Allowed categories per dependent:** switch off categories a dependent should not use. The rule is enforced on the server, so it covers the portal and the Telegram bot.
@@ -159,7 +160,7 @@ bench get-app https://github.com/thokalayashwanth1/expense-manager --branch main
 bench --site <your-site> install-app expense_manager
 bench --site <your-site> migrate
 ```
-The `Individual` and `Dependent` roles and the `telegram_chat_id` field on User are installed automatically as fixtures. Give your own user the `Individual` role.
+The `Individual` and `Dependent` roles and the `telegram_chat_id` field on User are installed automatically as fixtures. Give your own user the `Individual` role, and add a few Expense Categories (for example Food, Travel, Shopping) in Desk if the list is empty.
 
 ### 2. Build the frontend
 
@@ -225,6 +226,8 @@ Visit `/expense_manager`. Individuals see the dashboard, budgets and dependents 
 
 - **No raw SQL:** queries use `frappe.qb`, `frappe.get_list` and `frappe.db.get_value`.
 - **One place for each rule:** month spend, expense creation, the family lookup and the pocket money balance each live in one function, shared by the web app, the Telegram bot and the scheduler.
+- **Household budgets:** a dependent's spending counts toward the guardian's budget for that category, so one budget covers the whole family.
+- **Two permission layers:** `permission_query_conditions` filter every list and `has_permission` hooks guard single records, so a link to another family's record is refused.
 - **Idempotent rollover:** once a month is rolled over its balance is zero, so a repeat call, or the scheduler running twice, creates nothing.
 - **Archive, not delete:** categories are switched off with an `enabled` flag, because expenses link to them. The check lives in the Expense validation, so every entry point obeys it.
 - **Configuration over code:** the Telegram and Gemini URLs, the model and both prompts are fields in Expense Manager Settings, with defaults stored in the DocType.
@@ -296,12 +299,12 @@ The tests run on a separate site and roll back after each case. They cover the o
 
 - **Voice only on Telegram:** the bot logs expenses from voice notes. Plain text messages get a reminder to send a voice note, and there are no chat commands such as balance or report yet.
 - **Current month only:** budgets and pocket money are set for the current month, not for past or future months.
-- **Gemini free tier:** the free quota can return timeouts or 503 errors at busy times. A failed voice note gets a polite reply and can simply be sent again.
+- **Gemini free tier:** the free quota can return timeouts or 503 errors at busy times. Each Gemini call is retried up to three times. If it still fails, the user gets a polite reply and can send the note again.
 - **Ephemeral tunnel in development:** ngrok's free URLs can change on restart, so the webhook must be registered again.
 - **No self-service signup:** accounts are created by an administrator, and dependents are created by an individual from the Dependents page.
 - **Categories are shared:** every user sees the same list, and only an admin (System Manager) can archive or restore one.
 - **Monthly re-entry:** budgets and pocket money apply to one month. Nothing carries forward, so they are set again each month.
-- **No edit or delete:** expenses and budgets cannot be changed in the app once saved.
+- **No edit or delete for expenses:** an expense cannot be changed or removed in the app once saved. A budget is updated by setting the month's amount again.
 - **Telegram hardening:** link codes have no attempt limit, resent updates are not de-duplicated, and a failed Telegram call can write the bot token to the error log.
 
 ## 11. License
