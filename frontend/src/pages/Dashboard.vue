@@ -5,7 +5,7 @@ import { BarChart, DonutChart } from "frappe-ui/charts";
 import { List, ListCell, ListRow } from "frappe-ui/list";
 import PageTitle from "../components/PageTitle.vue";
 import QuickAddExpense from "../components/QuickAddExpense.vue";
-import StatCard from "../components/StatCard.vue";
+import KpiStrip from "../components/KpiStrip.vue";
 import TopCategories from "../components/TopCategories.vue";
 import BudgetBar from "../components/BudgetBar.vue";
 import { barClass, formatMoney, totalsBy } from "../format";
@@ -123,9 +123,7 @@ const cards = computed(() => [
       </span>
     </div>
 
-    <div class="grid grid-cols-2 gap-3 lg:grid-cols-4">
-      <StatCard v-for="card in cards" :key="card.label" v-bind="card" />
-    </div>
+    <KpiStrip :cards="cards" />
 
     <div class="grid gap-3 lg:grid-cols-2">
       <div class="h-80 rounded-6 border bg-surface-elevation-1 p-4">

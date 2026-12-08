@@ -15,7 +15,7 @@ import { createAction } from "../api";
 import PageTitle from "../components/PageTitle.vue";
 import QuickAddExpense from "../components/QuickAddExpense.vue";
 import SectionCard from "../components/SectionCard.vue";
-import StatCard from "../components/StatCard.vue";
+import KpiStrip from "../components/KpiStrip.vue";
 import TelegramLink from "../components/TelegramLink.vue";
 import TopCategories from "../components/TopCategories.vue";
 import { useSignOut } from "../composables/useSignOut";
@@ -243,13 +243,7 @@ const cards = computed(() => [
     </div>
 
     <!-- Summary cards -->
-    <div class="grid grid-cols-2 gap-3 lg:grid-cols-4">
-      <StatCard
-        v-for="card in cards"
-        :key="card.label"
-        v-bind="card"
-      />
-    </div>
+    <KpiStrip :cards="cards" />
 
     <!-- Category analytics -->
     <div class="grid gap-3 lg:grid-cols-2">

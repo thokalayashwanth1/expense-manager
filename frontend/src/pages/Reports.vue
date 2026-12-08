@@ -5,7 +5,7 @@ import { BarChart } from "frappe-ui/charts";
 import BudgetBar from "../components/BudgetBar.vue";
 import PageTitle from "../components/PageTitle.vue";
 import SectionCard from "../components/SectionCard.vue";
-import StatCard from "../components/StatCard.vue";
+import KpiStrip from "../components/KpiStrip.vue";
 import { formatMoney, totalsBy } from "../format";
 
 const period = ref("month");
@@ -75,9 +75,7 @@ const downloadCsv = () => {
   </PageTitle>
 
   <div class="mx-auto w-full max-w-[1100px] space-y-5 px-3 pb-10 pt-5 sm:px-5">
-    <div class="grid grid-cols-2 gap-3 lg:grid-cols-4">
-      <StatCard v-for="card in cards" :key="card.label" v-bind="card" />
-    </div>
+    <KpiStrip :cards="cards" />
 
     <div class="h-80 rounded-6 border bg-surface-elevation-1 p-4">
       <BarChart
