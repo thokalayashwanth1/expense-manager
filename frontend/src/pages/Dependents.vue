@@ -1,6 +1,6 @@
 <script setup>
-import { reactive, ref } from "vue";
-import { Avatar, Button, FormControl, Switch, createResource } from "frappe-ui";
+import { computed, reactive, ref } from "vue";
+import { Avatar, Button, FormControl, MultiSelect, createResource } from "frappe-ui";
 import { createAction } from "../api";
 import PageTitle from "../components/PageTitle.vue";
 import SectionCard from "../components/SectionCard.vue";
@@ -8,11 +8,13 @@ import { barClass, formatMoney } from "../format";
 
 const form = reactive({ full_name: "", email: "", password: "" });
 const allowances = reactive({});
+const drafts = reactive({});
 const error = ref("");
 const openCategories = ref("");
 
 const dependents = createResource({ url: "expense_manager.api.get_dependents", auto: true });
 const categories = createResource({ url: "expense_manager.api.get_allowed_categories", auto: true });
+const categoryOptions = computed(() => (categories.data || []).map((name) => ({ label: name, value: name })));
 
 const addDependent = createAction({
   success: "Dependent added",
@@ -44,10 +46,12 @@ const submitDependent = () => addDependent.submit({ ...form });
 const submitAllowance = (dependent) =>
   setPocketMoney.submit({ dependent: dependent.name, amount: allowances[dependent.name] });
 
-const toggleCategory = (dependent, category) => {
-  const blocked = new Set(dependent.blocked);
-  if (!blocked.delete(category)) blocked.add(category);
-  saveBlocked.submit({ dependent: dependent.name, blocked: [...blocked] });
+const saveDraft = (dependent) => {
+  const blocked = drafts[dependent.name];
+  delete drafts[dependent.name];
+  if (blocked && [...blocked].sort().join() !== [...dependent.blocked].sort().join()) {
+    saveBlocked.submit({ dependent: dependent.name, blocked });
+  }
 };
 const toggleOpen = (name) => (openCategories.value = openCategories.value === name ? "" : name);
 </script>
@@ -102,16 +106,14 @@ const toggleOpen = (name) => (openCategories.value = openCategories.value === na
           Categories<span v-if="dependent.blocked.length"> ({{ dependent.blocked.length }} off)</span>
         </Button>
         <div v-if="openCategories === dependent.name" class="rounded-6 bg-surface-gray-1 p-3">
-          <p class="mb-2 text-xs text-ink-gray-5">Switch a category off to stop {{ dependent.dependent_name }} using it.</p>
-          <div class="grid gap-2 sm:grid-cols-2">
-            <label v-for="category in categories.data" :key="category" class="flex items-center justify-between gap-3 text-sm text-ink-gray-8">
-              <span>{{ category }}</span>
-              <Switch
-                :model-value="!dependent.blocked.includes(category)"
-                @update:model-value="toggleCategory(dependent, category)"
-              />
-            </label>
-          </div>
+          <p class="mb-2 text-xs text-ink-gray-5">Select the categories {{ dependent.dependent_name }} cannot use.</p>
+          <MultiSelect
+            :model-value="drafts[dependent.name] ?? dependent.blocked"
+            :options="categoryOptions"
+            placeholder="No categories blocked"
+            @update:model-value="(value) => (drafts[dependent.name] = value)"
+            @update:open="(open) => !open && saveDraft(dependent)"
+          />
         </div>
       </section>
     </div>
