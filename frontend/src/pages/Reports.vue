@@ -28,7 +28,7 @@ const rows = computed(() => report.data || []);
 const grandTotal = computed(() => rows.value.reduce((sum, row) => sum + row.total, 0));
 const byCategory = computed(() => totalsBy(rows.value, "category"));
 const byPerson = computed(() =>
-  totalsBy(rows.value, "spent_by").map((person) => ({
+  totalsBy(rows.value, "person").map((person) => ({
     ...person,
     share: grandTotal.value ? Math.round((person.total / grandTotal.value) * 100) : 0,
   })),
@@ -50,7 +50,7 @@ const cards = computed(() => [
   },
   {
     label: "Top spender",
-    value: byPerson.value[0]?.label.split("@")[0] ?? "None",
+    value: byPerson.value[0]?.label ?? "None",
     icon: "lucide-user",
     hint: byPerson.value[0] ? formatMoney(byPerson.value[0].total) : "",
   },

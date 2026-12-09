@@ -58,7 +58,7 @@ const budgetPercent = computed(() =>
 );
 const overspent = computed(() => (budgets.data || []).filter((budget) => budget.spent > budget.amount));
 const byCategory = computed(() => totalsBy(rows.value, "category"));
-const byPerson = computed(() => totalsBy(rows.value, "spent_by"));
+const byPerson = computed(() => totalsBy(rows.value, "person"));
 
 const budgetRows = computed(() =>
   [...(budgets.data || [])]
@@ -90,7 +90,7 @@ const cards = computed(() => [
   {
     label: "Dependents",
     value: (dependents.data || []).length,
-    hint: "on your plan",
+    hint: "in your family",
     icon: "lucide-users",
   },
 ]);

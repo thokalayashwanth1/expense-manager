@@ -26,6 +26,13 @@ def get_settings():
 	return frappe.get_single("Expense Manager Settings")
 
 
+def redact_token(doc, method=None):
+	token = get_settings().get_password("telegram_bot_token", raise_exception=False)
+	if token:
+		doc.error = cstr(doc.error).replace(token, "***")
+		doc.method = cstr(doc.method).replace(token, "***")
+
+
 def telegram_url(path, file=False):
 	settings = get_settings()
 	prefix = "file/bot" if file else "bot"

@@ -1,6 +1,6 @@
 import frappe
 from frappe import _
-from frappe.query_builder.functions import Sum
+from frappe.query_builder.functions import Coalesce, Sum
 from frappe.utils import (
 	add_days,
 	add_months,
@@ -37,12 +37,20 @@ def get_expense_report(period="month", date=None):
 	start, end = get_period_range(period, getdate(date))
 
 	expense = frappe.qb.DocType("Expense")
+	user = frappe.qb.DocType("User")
 	return (
 		frappe.qb.from_(expense)
-		.select(expense.spent_by, expense.category, Sum(expense.amount).as_("total"))
+		.left_join(user)
+		.on(user.name == expense.spent_by)
+		.select(
+			expense.spent_by,
+			Coalesce(user.full_name, expense.spent_by).as_("person"),
+			expense.category,
+			Sum(expense.amount).as_("total"),
+		)
 		.where(expense.spent_by.isin(get_family(frappe.session.user)))
 		.where(expense.expense_date.between(start, end))
-		.groupby(expense.spent_by, expense.category)
+		.groupby(expense.spent_by, user.full_name, expense.category)
 	).run(as_dict=True)
 
 

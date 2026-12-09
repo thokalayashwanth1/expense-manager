@@ -305,7 +305,7 @@ The tests run on a separate site and roll back after each case. They cover the o
 - **Categories are shared:** every user sees the same list, and only an admin (System Manager) can archive or restore one.
 - **Monthly re-entry:** budgets and pocket money apply to one month. Nothing carries forward, so they are set again each month.
 - **No edit or delete for expenses:** an expense cannot be changed or removed in the app once saved. A budget is updated by setting the month's amount again.
-- **Telegram hardening:** link codes have no attempt limit, resent updates are not de-duplicated, and a failed Telegram call can write the bot token to the error log.
+- **Telegram hardening:** link codes have no attempt limit and resent updates are not de-duplicated. The bot token is masked before an error is saved to the Error Log.
 
 ## 11. License
 

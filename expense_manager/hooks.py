@@ -29,6 +29,8 @@ has_permission = {
 	"Savings Entry": "expense_manager.permissions.savings_has_permission",
 }
 
+doc_events = {"Error Log": {"before_insert": "expense_manager.telegram.redact_token"}}
+
 scheduler_events = {"monthly": ["expense_manager.expense_manager.doctype.dependent.dependent.roll_over_all"]}
 
 fixtures = [
