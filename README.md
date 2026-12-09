@@ -2,7 +2,7 @@
 
 A Frappe app for managing personal and family expenses. Individuals set up categories and budgets, add dependents and allocate pocket money, and log expenses by sending a Telegram voice note. Dependents get a simple web portal for their balance, expenses and savings, with no Desk access.
 
-**Demo video:** [Watch the walkthrough](https://drive.google.com/file/d/1ks4aTOW7oaTUM_3-8P0WEAK5EYtg7tON/view?usp=drive_link)
+**Demo video:** [Watch the walkthrough](https://drive.google.com/file/d/1GJviUwYsT6vjZ_NJoYwLUzheao0UCqVC/view?usp=sharing)
 
 ## 1. Project Overview
 
@@ -236,12 +236,12 @@ Visit `/expense_manager`. Individuals see the dashboard, budgets and dependents 
 
 ## 7. Demo Video
 
-**Watch the walkthrough:** [Demo video](https://drive.google.com/file/d/1ks4aTOW7oaTUM_3-8P0WEAK5EYtg7tON/view?usp=drive_link).
+**Watch the walkthrough:** [Demo video](https://drive.google.com/file/d/1GJviUwYsT6vjZ_NJoYwLUzheao0UCqVC/view?usp=sharing).
 
 ## 8. Screenshots
 
 ### Dashboard
-Summary cards, overspend banner, quick add, category and person charts, and recent expenses.
+KPI strip, overspend banner, quick add, category and person charts, and recent expenses.
 
 ![Dashboard](docs/screenshots/dashboard.png)
 
