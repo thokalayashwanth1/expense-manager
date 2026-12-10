@@ -20,7 +20,8 @@ class Expense(Document):
 				frappe.PermissionError,
 			)
 
-		if self.has_value_changed("category") and self.category not in allowed_categories_for(self.spent_by):
+		changed = self.has_value_changed("category") or self.has_value_changed("spent_by")
+		if changed and self.category not in allowed_categories_for(self.spent_by):
 			frappe.throw(_("{0} is not available for {1}").format(self.category, self.spent_by))
 
 	def on_update(self):

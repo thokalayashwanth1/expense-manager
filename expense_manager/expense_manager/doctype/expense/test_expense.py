@@ -86,6 +86,15 @@ class TestExpense(FrappeTestCase):
 		with self.assertRaises(frappe.ValidationError):
 			create_expense(self.child, self.travel, 10, "blocked", "Manual")
 
+	def test_reassigning_an_expense_to_a_dependent_with_the_category_blocked_is_rejected(self):
+		dependent = frappe.get_doc("Dependent", self.dependent)
+		dependent.append("blocked_categories", {"category": self.travel})
+		dependent.save()
+		expense = create_expense(self.guardian, self.travel, 10, "trip", "Manual")
+		expense.spent_by = self.child
+		with self.assertRaises(frappe.ValidationError):
+			expense.save()
+
 	def test_month_spend_adds_up_per_category(self):
 		create_expense(self.guardian, self.food, 40, "a", "Manual")
 		create_expense(self.guardian, self.travel, 60, "b", "Manual")
