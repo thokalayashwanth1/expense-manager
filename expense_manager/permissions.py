@@ -1,6 +1,10 @@
 import frappe
 
 
+def is_admin(user):
+	return user == "Administrator" or "System Manager" in frappe.get_roles(user)
+
+
 def get_family(user):
 	dependents = frappe.get_all(
 		"Dependent",
@@ -11,7 +15,7 @@ def get_family(user):
 
 
 def expense_query(user):
-	if user == "Administrator":
+	if is_admin(user):
 		return ""
 
 	family = ", ".join(frappe.db.escape(member) for member in get_family(user))
@@ -20,7 +24,7 @@ def expense_query(user):
 
 
 def dependent_query(user):
-	if user == "Administrator":
+	if is_admin(user):
 		return ""
 
 	return (
@@ -31,7 +35,7 @@ def dependent_query(user):
 
 def family_filter(table, column):
 	def query(user):
-		if user == "Administrator":
+		if is_admin(user):
 			return ""
 
 		dependents = frappe.get_all(
@@ -56,7 +60,7 @@ savings_query = family_filter("Savings Entry", "dependent")
 
 
 def budget_query(user):
-	if user == "Administrator":
+	if is_admin(user):
 		return ""
 
 	return f"`tabBudget`.user = {frappe.db.escape(user)}"
@@ -65,7 +69,7 @@ def budget_query(user):
 def dependent_has_permission(doc, user=None, ptype=None):
 	user = user or frappe.session.user
 
-	if user == "Administrator":
+	if is_admin(user):
 		return None
 
 	if ptype == "read":
@@ -83,7 +87,7 @@ def dependent_has_permission(doc, user=None, ptype=None):
 def expense_has_permission(doc, user=None, ptype=None):
 	user = user or frappe.session.user
 
-	if user == "Administrator":
+	if is_admin(user):
 		return None
 
 	if ptype == "read":
@@ -101,7 +105,7 @@ def expense_has_permission(doc, user=None, ptype=None):
 def budget_has_permission(doc, user=None, ptype=None):
 	user = user or frappe.session.user
 
-	if user == "Administrator":
+	if is_admin(user):
 		return None
 
 	if ptype == "create":
@@ -117,7 +121,7 @@ def budget_has_permission(doc, user=None, ptype=None):
 def allocation_has_permission(doc, user=None, ptype=None):
 	user = user or frappe.session.user
 
-	if user == "Administrator":
+	if is_admin(user):
 		return None
 
 	dependent = frappe.db.get_value(
@@ -142,7 +146,7 @@ def allocation_has_permission(doc, user=None, ptype=None):
 def savings_has_permission(doc, user=None, ptype=None):
 	user = user or frappe.session.user
 
-	if user == "Administrator":
+	if is_admin(user):
 		return None
 
 	dependent = frappe.db.get_value(

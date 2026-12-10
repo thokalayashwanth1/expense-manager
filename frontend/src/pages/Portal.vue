@@ -119,11 +119,7 @@ const today = new Date().toLocaleDateString("en-IN", {
   month: "long",
 });
 
-// The server only allows a manual rollover on the last day of the month
-const isLastDay = (() => {
-  const now = new Date();
-  return new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate() === now.getDate();
-})();
+const canRollOver = computed(() => Boolean(balance.data?.can_roll_over));
 
 // Balance calculations
 const remaining = computed(
@@ -139,13 +135,7 @@ const allocated = computed(
 );
 
 const percentUsed = computed(() =>
-  allocated.value
-    ? Math.round(
-        ((allocated.value - remaining.value) /
-          allocated.value) *
-          100
-      )
-    : 0
+  allocated.value ? Math.round(((balance.data?.spent || 0) / allocated.value) * 100) : 0,
 );
 
 // Category calculations
@@ -330,11 +320,11 @@ const cards = computed(() => [
             variant="subtle"
             icon-left="lucide-piggy-bank"
             label="Roll over to savings"
-            :disabled="!(remaining > 0) || !isLastDay"
+            :disabled="!(remaining > 0) || !canRollOver"
             @click="confirmRollOver"
           />
 
-          <p v-if="!isLastDay" class="mt-1 text-xs text-ink-gray-5">
+          <p v-if="!canRollOver" class="mt-1 text-xs text-ink-gray-5">
             You can roll over on the last day of the month. Anything left moves to savings automatically after that.
           </p>
 

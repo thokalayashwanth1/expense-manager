@@ -4,6 +4,7 @@ from frappe.model.document import Document
 from frappe.utils import add_months, get_last_day, getdate
 
 from expense_manager.expense_manager.doctype.expense.expense import get_month_spend
+from expense_manager.permissions import is_admin
 
 
 class Dependent(Document):
@@ -22,7 +23,7 @@ class Dependent(Document):
 
 	def validate_ownership(self):
 		session_user = frappe.session.user
-		if self.parent_user != session_user and "System Manager" not in frappe.get_roles(session_user):
+		if self.parent_user != session_user and not is_admin(session_user):
 			frappe.throw(_("You can only add your own dependents."), frappe.PermissionError)
 
 		roles = frappe.get_roles(self.user)
@@ -43,6 +44,10 @@ def get_month_amount(doctype, dependent, date):
 	)
 
 
+def can_roll_over(date):
+	return getdate() == getdate(get_last_day(date))
+
+
 @frappe.whitelist()
 def get_pocket_money_balance(dependent, date=None):
 	frappe.has_permission("Dependent", doc=dependent, throw=True)
@@ -59,25 +64,16 @@ def get_pocket_money_balance(dependent, date=None):
 		"total_savings": sum(
 			frappe.get_all("Savings Entry", filters={"dependent": dependent}, pluck="amount")
 		),
+		"can_roll_over": can_roll_over(date),
 	}
 
 
 @frappe.whitelist(methods=["POST"])
 def roll_over_to_savings(dependent, date=None):
 	date = getdate(date)
-	today = getdate()
 
-	if (date.month, date.year) != (today.month, today.year):
-		frappe.throw(
-			_("You can only roll over the current month's balance."),
-			frappe.PermissionError,
-		)
-
-	if today != getdate(get_last_day(date)):
-		frappe.throw(
-			_("You can only roll over unused pocket money on the last day of the month."),
-			frappe.PermissionError,
-		)
+	if not can_roll_over(date):
+		frappe.throw(_("You can roll over unused pocket money only on the last day of the month."))
 
 	return _roll_over_to_savings(dependent, date)
 

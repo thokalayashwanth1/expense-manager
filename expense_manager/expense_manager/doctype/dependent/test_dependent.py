@@ -63,7 +63,7 @@ class TestDependent(FrappeTestCase):
 			"expense_manager.expense_manager.doctype.dependent.dependent.getdate",
 			side_effect=mocked_getdate,
 		):
-			with self.assertRaises(frappe.PermissionError):
+			with self.assertRaises(frappe.ValidationError):
 				roll_over_to_savings(self.dependent)
 
 	def test_balance_is_allocation_minus_spend(self):
@@ -112,7 +112,7 @@ class TestDependent(FrappeTestCase):
 	def test_rollover_rejects_another_month(self):
 		previous_month = add_months(getdate(), -1)
 
-		with self.assertRaises(frappe.PermissionError):
+		with self.assertRaises(frappe.ValidationError):
 			roll_over_to_savings(self.dependent, previous_month)
 
 	def test_rollover_updates_existing_savings_entry(self):

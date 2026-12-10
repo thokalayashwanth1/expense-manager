@@ -56,8 +56,13 @@ const cards = computed(() => [
   },
 ]);
 
+const escapeCsv = (value) => `"${String(value ?? "").replace(/"/g, '""')}"`;
+
 const downloadCsv = () => {
-  const lines = ["person,category,total", ...rows.value.map((row) => `${row.spent_by},${row.category},${row.total}`)];
+  const lines = [
+    "person,category,total",
+    ...rows.value.map((row) => [row.person, row.category, row.total].map(escapeCsv).join(",")),
+  ];
   const link = document.createElement("a");
   link.href = URL.createObjectURL(new Blob([lines.join("\n")], { type: "text/csv" }));
   link.download = `expense-report-${period.value}.csv`;

@@ -8,7 +8,7 @@ import QuickAddExpense from "../components/QuickAddExpense.vue";
 import KpiStrip from "../components/KpiStrip.vue";
 import TopCategories from "../components/TopCategories.vue";
 import BudgetBar from "../components/BudgetBar.vue";
-import { barClass, formatMoney, totalsBy } from "../format";
+import { formatMoney, totalsBy } from "../format";
 
 const period = ref("month");
 const showQuickAdd = ref(false);
@@ -62,7 +62,7 @@ const byPerson = computed(() => totalsBy(rows.value, "person"));
 
 const budgetRows = computed(() =>
   [...(budgets.data || [])]
-    .sort((a, b) => b.spent / b.amount - a.spent / a.amount)
+    .sort((a, b) => (b.amount ? b.spent / b.amount : 0) - (a.amount ? a.spent / a.amount : 0))
     .slice(0, 6),
 );
 

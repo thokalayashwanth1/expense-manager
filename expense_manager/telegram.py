@@ -27,7 +27,11 @@ def get_settings():
 
 
 def redact_token(doc, method=None):
-	token = get_settings().get_password("telegram_bot_token", raise_exception=False)
+	try:
+		token = get_settings().get_password("telegram_bot_token", raise_exception=False)
+	except Exception:
+		return
+
 	if token:
 		doc.error = cstr(doc.error).replace(token, "***")
 		doc.method = cstr(doc.method).replace(token, "***")
@@ -36,7 +40,8 @@ def redact_token(doc, method=None):
 def telegram_url(path, file=False):
 	settings = get_settings()
 	prefix = "file/bot" if file else "bot"
-	return f"{settings.telegram_api_url}/{prefix}{settings.get_password('telegram_bot_token')}/{path}"
+	base_url = cstr(settings.telegram_api_url).rstrip("/")
+	return f"{base_url}/{prefix}{settings.get_password('telegram_bot_token')}/{path}"
 
 
 def send_message(chat_id, text):
@@ -48,7 +53,7 @@ def get_user_by_chat_id(chat_id):
 
 
 def is_valid_request():
-	secret = get_settings().get_password("webhook_secret")
+	secret = get_settings().get_password("webhook_secret", raise_exception=False)
 	received = cstr(frappe.get_request_header("X-Telegram-Bot-Api-Secret-Token"))
 	return bool(secret) and hmac.compare_digest(secret, received)
 
@@ -62,7 +67,7 @@ def download_voice(file_id):
 
 def generate(parts, **body):
 	settings = get_settings()
-	url = f"{settings.gemini_api_url}/{settings.gemini_model}:generateContent"
+	url = f"{cstr(settings.gemini_api_url).rstrip('/')}/{settings.gemini_model}:generateContent"
 	headers = {"x-goog-api-key": settings.get_password("gemini_api_key")}
 	payload = {"contents": [{"parts": parts}], **body}
 	for attempt in range(1, GEMINI_ATTEMPTS + 1):
@@ -136,14 +141,15 @@ def handle_voice(chat_id, user, voice):
 	text = transcribe(download_voice(voice["file_id"]))
 	members = get_family_members(user)
 	expense = extract_expense(text, allowed_categories_for(user), list(members))
-	if not expense.get("amount") or not expense.get("category"):
+	amount = flt(expense.get("amount"))
+	if amount <= 0 or not expense.get("category"):
 		return send_message(chat_id, f'I heard "{text}" but could not find an amount and category.')
 
 	payer = members.get(expense.get("person"), user)
 	if expense["category"] not in allowed_categories_for(payer):
 		return send_message(chat_id, f"{expense['category']} is not available for {get_fullname(payer)}.")
 
-	doc = create_expense(payer, expense["category"], expense["amount"], expense["description"], "Telegram")
+	doc = create_expense(payer, expense["category"], amount, expense.get("description"), "Telegram")
 	send_message(chat_id, build_summary(doc))
 
 
@@ -189,6 +195,9 @@ def link_account(chat_id, code):
 def process_update(update):
 	message = update.get("message") or {}
 	chat_id = cstr(message.get("chat", {}).get("id"))
+	if not chat_id:
+		return
+
 	command, _, argument = cstr(message.get("text")).partition(" ")
 	if command in ("/link", "/start") and argument.strip():
 		return link_account(chat_id, argument.strip())

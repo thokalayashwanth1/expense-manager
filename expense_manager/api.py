@@ -64,7 +64,7 @@ def get_profile():
 	}
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def add_dependent(full_name, email, password):
 	frappe.only_for("Individual")
 	user = frappe.get_doc(
@@ -74,9 +74,9 @@ def add_dependent(full_name, email, password):
 			"first_name": full_name,
 			"new_password": password,
 			"send_welcome_email": 0,
+			"roles": [{"role": "Dependent"}],
 		}
 	).insert(ignore_permissions=True)
-	user.add_roles("Dependent")
 	return (
 		frappe.get_doc(
 			{
@@ -117,10 +117,10 @@ def upsert(doctype, filters, values, ignore_permissions=False):
 	return doc.name
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def set_budget(category, amount):
 	filters = {"user": frappe.session.user, "category": category, **current_period()}
-	return upsert("Budget", filters, {"amount": amount})
+	return upsert("Budget", filters, {"amount": flt(amount)})
 
 
 @frappe.whitelist()
@@ -154,7 +154,7 @@ def set_pocket_money(dependent, amount):
 	return upsert("Pocket Money Allocation", filters, {"amount": flt(amount)}, ignore_permissions=True)
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def add_expense(category, amount, description=None):
 	return create_expense(frappe.session.user, category, amount, description, "Manual").name
 
@@ -164,7 +164,7 @@ def get_allowed_categories():
 	return allowed_categories_for(frappe.session.user)
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def set_category_enabled(category, enabled):
 	# categories are shared by every user, so only an admin may archive or restore
 	frappe.only_for("System Manager")
@@ -174,7 +174,7 @@ def set_category_enabled(category, enabled):
 	return doc.enabled
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def set_dependent_categories(dependent, blocked):
 	frappe.has_permission("Dependent", "write", doc=dependent, throw=True)
 	doc = frappe.get_doc("Dependent", dependent)
@@ -200,11 +200,11 @@ def get_telegram_status():
 	return {"linked": bool(chat_id), "bot": get_bot_username()}
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def generate_link_code():
 	return {"code": create_link_code(frappe.session.user), "expires_in": LINK_CODE_TTL}
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def unlink_telegram():
 	frappe.db.set_value("User", frappe.session.user, "telegram_chat_id", None)

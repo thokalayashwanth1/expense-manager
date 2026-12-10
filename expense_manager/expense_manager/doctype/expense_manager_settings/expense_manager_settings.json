@@ -37,7 +37,7 @@
   {
    "fieldname": "webhook_secret",
    "fieldtype": "Password",
-   "label": "webhook_secret"
+   "label": "Webhook Secret"
   },
   {
    "fieldname": "gemini_section",

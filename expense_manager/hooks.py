@@ -5,6 +5,8 @@ app_description = "Personal expense tracking with budgets, dependents and Telegr
 app_email = "thokala.yashwanth@korecent.com"
 app_license = "mit"
 
+after_install = "expense_manager.patches.set_default_settings.execute"
+
 role_home_page = {
 	"Dependent": "expense_manager",
 }

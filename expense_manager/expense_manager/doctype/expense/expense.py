@@ -4,7 +4,7 @@ from frappe.model.document import Document
 from frappe.query_builder.functions import Sum
 from frappe.utils import flt, get_first_day, get_last_day, getdate, nowdate
 
-from expense_manager.permissions import get_family
+from expense_manager.permissions import get_family, is_admin
 
 
 class Expense(Document):
@@ -14,17 +14,20 @@ class Expense(Document):
 
 		current_user = frappe.session.user
 
-		if current_user != "Administrator" and "System Manager" not in frappe.get_roles(current_user):
-			if self.spent_by not in get_family(current_user):
-				frappe.throw(
-					_("You cannot create an expense for another family's member."),
-					frappe.PermissionError,
-				)
+		if not is_admin(current_user) and self.spent_by not in get_family(current_user):
+			frappe.throw(
+				_("You cannot create an expense for another family's member."),
+				frappe.PermissionError,
+			)
 
-		if self.is_new() and self.category not in allowed_categories_for(self.spent_by):
+		if self.has_value_changed("category") and self.category not in allowed_categories_for(self.spent_by):
 			frappe.throw(_("{0} is not available for {1}").format(self.category, self.spent_by))
 
-	def after_insert(self):
+	def on_update(self):
+		fields = ("amount", "category", "expense_date", "spent_by")
+		if not any(self.has_value_changed(field) for field in fields):
+			return
+
 		owner = budget_owner(self.spent_by)
 		date = getdate(self.expense_date)
 		budget = get_budget(owner, self.category, date)

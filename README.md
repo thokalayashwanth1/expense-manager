@@ -232,7 +232,7 @@ Visit `/expense_manager`. Individuals see the dashboard, budgets and dependents 
 - **Archive, not delete:** categories are switched off with an `enabled` flag, because expenses link to them. The check lives in the Expense validation, so every entry point obeys it.
 - **Configuration over code:** the Telegram and Gemini URLs, the model and both prompts are fields in Expense Manager Settings, with defaults stored in the DocType.
 - **Frappe utilities:** HTTP calls use `make_post_request`, JSON uses `frappe.parse_json`, and values go through `cstr` and `sbool`.
-- **One AI vendor:** Gemini handles both transcription and extraction, so a single key covers the voice flow.
+- **One AI vendor:** Gemini handles both transcription and extraction, so a single key covers the voice flow. The trainer approved Gemini in place of OpenAI or Claude.
 
 ## 7. Demo Video
 

@@ -1,6 +1,6 @@
 {
  "actions": [],
- "allow_rename": 1,
+ "allow_rename": 0,
  "creation": "2026-11-21 17:41:22.880795",
  "doctype": "DocType",
  "engine": "InnoDB",
@@ -46,7 +46,6 @@
   {
    "role": "Individual",
    "read": 1,
-   "write": 1,
    "create": 1
   },
   {
