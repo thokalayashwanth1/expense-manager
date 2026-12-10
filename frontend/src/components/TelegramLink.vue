@@ -67,8 +67,12 @@ const deepLink = computed(() => `https://t.me/${status.data?.bot}?start=${code.v
       <Button v-if="status.data?.linked" variant="subtle" theme="red" label="Unlink" @click="confirmUnlink" />
     </div>
 
+    <p v-if="status.data && !status.data.bot" class="text-sm text-ink-gray-5">
+      Telegram is not set up yet. An admin must add the bot token in Expense Manager Settings.
+    </p>
+
     <Button
-      v-if="!status.data?.linked && !code"
+      v-if="status.data?.bot && !status.data.linked && !code"
       variant="solid"
       label="Generate link code"
       :loading="generate.loading"

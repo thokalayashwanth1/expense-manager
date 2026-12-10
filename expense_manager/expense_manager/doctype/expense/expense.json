@@ -40,23 +40,24 @@
    "label": "Description"
   },
   {
-   "default": "current user",
+   "default": "__user",
    "fieldname": "spent_by",
    "fieldtype": "Link",
    "label": "Spent By",
    "options": "User"
   },
   {
+   "default": "Manual",
    "fieldname": "source",
    "fieldtype": "Select",
    "label": "Source",
-   "options": "Manual\nTelegram\nDefault Manual"
+   "options": "Manual\nTelegram"
   }
  ],
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2026-11-19 22:25:38.223430",
+ "modified": "2026-12-10 15:28:24.911190",
  "modified_by": "Administrator",
  "module": "Expense Manager",
  "name": "Expense",

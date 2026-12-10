@@ -1,5 +1,5 @@
 <script setup>
-import { computed, ref } from "vue";
+import { computed, inject, ref } from "vue";
 import { Button, FormControl, TabButtons, createListResource, dialog, toast } from "frappe-ui";
 import { List, ListCell, ListHeader, ListHeaderCell, ListRow } from "frappe-ui/list";
 import { createAction } from "../api";
@@ -8,6 +8,7 @@ import SectionCard from "../components/SectionCard.vue";
 
 const newCategory = ref("");
 const tab = ref("active");
+const isAdmin = inject("isAdmin", ref(false));
 
 const categories = createListResource({
   doctype: "Expense Category",
@@ -67,16 +68,16 @@ const archive = (row) =>
     </div>
 
     <SectionCard :empty-text="categories.data && !rows.length ? `No ${tab} categories.` : ''">
-      <List class="list-row-px-3" :columns="['minmax(0,1fr)', '8rem']" :row-height="48">
+      <List class="list-row-px-3" :columns="isAdmin ? ['minmax(0,1fr)', '8rem'] : ['minmax(0,1fr)']" :row-height="48">
         <ListHeader>
           <ListHeaderCell>Category name</ListHeaderCell>
-          <ListHeaderCell class="justify-end">Action</ListHeaderCell>
+          <ListHeaderCell v-if="isAdmin" class="justify-end">Action</ListHeaderCell>
         </ListHeader>
         <ListRow v-for="row in rows" :key="row.name">
           <ListCell>
             <span class="text-base" :class="tab === 'active' ? 'text-ink-gray-8' : 'text-ink-gray-5'">{{ row.name }}</span>
           </ListCell>
-          <ListCell class="justify-end">
+          <ListCell v-if="isAdmin" class="justify-end">
             <Button v-if="tab === 'active'" variant="subtle" theme="red" label="Archive" @click="archive(row)" />
             <Button v-else variant="subtle" label="Restore" @click="restore(row)" />
           </ListCell>

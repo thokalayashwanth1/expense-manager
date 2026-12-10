@@ -1,10 +1,12 @@
 <script setup lang="ts">
+import { computed, provide } from 'vue'
 import { FrappeUIProvider, createResource } from 'frappe-ui'
 import AppLayout from './components/AppLayout.vue'
 import PortalShell from './components/PortalShell.vue'
 import Portal from './pages/Portal.vue'
 
 const profile = createResource({ url: 'expense_manager.api.get_profile', auto: true })
+provide('isAdmin', computed(() => Boolean(profile.data?.is_admin)))
 </script>
 
 <template>

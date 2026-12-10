@@ -30,7 +30,10 @@ const addDependent = createAction({
 const setPocketMoney = createAction({
   success: "Pocket money updated",
   url: "expense_manager.api.set_pocket_money",
-  onSuccess: () => dependents.reload(),
+  onSuccess: (_data, params) => {
+    allowances[params.dependent] = "";
+    dependents.reload();
+  },
 });
 
 const saveBlocked = createAction({
@@ -40,7 +43,7 @@ const saveBlocked = createAction({
 });
 
 const usedPercent = (dependent) =>
-  dependent.allocated ? Math.round(((dependent.allocated - dependent.balance) / dependent.allocated) * 100) : 0;
+  dependent.allocated ? Math.round((dependent.spent / dependent.allocated) * 100) : 0;
 
 const submitDependent = () => addDependent.submit({ ...form });
 const submitAllowance = (dependent) =>

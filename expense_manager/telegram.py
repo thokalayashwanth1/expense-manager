@@ -172,6 +172,8 @@ def create_link_code(user):
 
 
 def fetch_bot_username():
+	if not get_settings().get_password("telegram_bot_token", raise_exception=False):
+		return None
 	return make_post_request(telegram_url("getMe"))["result"]["username"]
 
 

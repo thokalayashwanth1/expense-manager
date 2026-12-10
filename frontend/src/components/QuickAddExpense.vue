@@ -1,5 +1,5 @@
 <script setup>
-import { computed, reactive, ref } from "vue";
+import { computed, reactive, ref, watch } from "vue";
 import { Button, Dialog, FormControl, createResource } from "frappe-ui";
 import { createAction } from "../api";
 
@@ -8,6 +8,10 @@ const emit = defineEmits(["added"]);
 
 const form = reactive({ category: "", amount: "", description: "" });
 const error = ref("");
+
+watch(show, (open) => {
+  if (!open) error.value = "";
+});
 
 const categories = createResource({ url: "expense_manager.api.get_allowed_categories", auto: true });
 

@@ -10,13 +10,14 @@ const props = defineProps({
   limit: { type: Number, default: 6 },
 });
 
-const rows = computed(() =>
-  props.items.slice(0, props.limit).map((item) => ({
+const rows = computed(() => {
+  const top = props.items[0]?.total || 1;
+  return props.items.slice(0, props.limit).map((item) => ({
     ...item,
     share: props.total ? Math.round((item.total / props.total) * 100) : 0,
-    width: (item.total / props.items[0].total) * 100,
-  })),
-);
+    width: (item.total / top) * 100,
+  }));
+});
 </script>
 
 <template>

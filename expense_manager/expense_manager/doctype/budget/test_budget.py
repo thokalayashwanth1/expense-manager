@@ -52,3 +52,8 @@ class TestBudget(FrappeTestCase):
 		budget.insert()
 
 		self.assertTrue(budget.name)
+
+	def test_duplicate_budget_for_the_same_month_is_rejected(self):
+		self.make_budget(100).insert()
+		with self.assertRaises(frappe.ValidationError):
+			self.make_budget(200).insert()

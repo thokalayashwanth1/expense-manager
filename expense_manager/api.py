@@ -21,7 +21,7 @@ from expense_manager.expense_manager.doctype.expense.expense import (
 	get_blocked_categories,
 	get_month_spend,
 )
-from expense_manager.permissions import get_family
+from expense_manager.permissions import get_family, is_admin
 from expense_manager.telegram import LINK_CODE_TTL, create_link_code, get_bot_username
 
 
@@ -61,6 +61,7 @@ def get_profile():
 		"user": user,
 		"full_name": get_fullname(user),
 		"dependent": frappe.db.get_value("Dependent", {"user": user}, "name"),
+		"is_admin": is_admin(user),
 	}
 
 

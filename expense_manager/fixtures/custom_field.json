@@ -8,7 +8,7 @@
   "columns": 0,
   "default": null,
   "depends_on": null,
-  "description": "Message the bot once to receive your chat ID",
+  "description": "Linked when you send /link CODE to the bot",
   "docstatus": 0,
   "doctype": "Custom Field",
   "dt": "User",
